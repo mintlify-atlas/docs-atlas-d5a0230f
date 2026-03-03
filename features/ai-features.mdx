@@ -10,28 +10,34 @@ LearnHouse AI is your copilot for content creation, helping teachers create cour
 
 ## AI Credit System
 
-AI features consume AI credits:
+AI features consume AI credits allocated based on your organization's plan tier:
 
 <CardGroup cols={2}>
   <Card title="Credit Allocation" icon="coins">
-    Credits are allocated per organization based on plan:
-    - **Free Plan**: Limited credits/month
-    - **Standard Plan**: Moderate credits/month
-    - **Pro Plan**: Higher credits + better models
-    - **Enterprise**: Custom credit limits
+    Monthly AI credits by plan:
+    - **Free**: No AI access (0 credits)
+    - **Personal**: 1,000 credits
+    - **Family**: 3,000 credits
+    - **Standard**: 1,000 credits
+    - **Pro**: 3,000 credits
+    - **Enterprise**: Unlimited
   </Card>
   <Card title="Credit Usage" icon="chart-pie">
     Each AI operation costs credits:
-    - Magic Block generation: 1 credit
-    - Course planning iteration: 1 credit
-    - Activity content generation: 1 credit
-    - Iterations: 1 credit each
+    - Magic Block generation: varies by content
+    - Course planning iteration: varies by complexity
+    - Activity content generation: varies by content
+    - RAG copilot queries: varies by context
   </Card>
 </CardGroup>
 
 <Info>
-Check your organization's AI credit balance in Settings → AI Configuration
+Check your organization's AI credit balance in **Settings → AI Configuration**. Credits reset monthly on your billing cycle.
 </Info>
+
+<Warning>
+AI features require a **Personal plan or higher**. Free tier organizations must upgrade to access AI-powered features.
+</Warning>
 
 ## AI Models by Plan
 
@@ -40,7 +46,7 @@ Different plans access different AI models:
 ### Magic Blocks & Content Generation
 
 <Tabs>
-  <Tab title="Standard/Free Plan">
+  <Tab title="Personal/Family/Standard">
     **Model**: gemini-2.5-flash-lite
     
     - Faster responses
@@ -48,7 +54,7 @@ Different plans access different AI models:
     - Good for simple content
     - Suitable for most use cases
   </Tab>
-  <Tab title="Pro/Enterprise Plan">
+  <Tab title="Pro/Enterprise">
     **Model**: gemini-3-flash-preview
     
     - Higher quality output
@@ -61,14 +67,14 @@ Different plans access different AI models:
 ### Course Planning
 
 <Tabs>
-  <Tab title="Standard/Free Plan">
+  <Tab title="Personal/Family/Standard">
     **Model**: gemini-2.5-flash
     
     - Structured course outlines
     - Chapter and activity suggestions
     - Learning objective generation
   </Tab>
-  <Tab title="Pro/Enterprise Plan">
+  <Tab title="Pro/Enterprise">
     **Model**: gemini-2.5-pro
     
     - Advanced course structuring

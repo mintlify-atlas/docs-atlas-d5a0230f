@@ -50,7 +50,8 @@
               "features/content-types",
               "features/ai-features",
               "features/communities",
-              "features/certifications"
+              "features/certifications",
+              "features/plans-and-pricing"
             ]
           },
           {
