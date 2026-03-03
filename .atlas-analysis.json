@@ -1,0 +1,149 @@
+{
+  "projectType": "saas",
+  "projectName": "LearnHouse",
+  "projectDescription": "Open-source learning management system with AI-powered features, dynamic content blocks, and multi-organization support.",
+  "theme": "palm",
+  "primaryColor": "#6366f1",
+  "lightColor": "#818cf8",
+  "darkColor": "#4f46e5",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "installation"
+            ]
+          },
+          {
+            "group": "Self-Hosting",
+            "pages": [
+              "self-hosting/deployment",
+              "self-hosting/configuration",
+              "self-hosting/cli-reference",
+              "self-hosting/docker-compose",
+              "self-hosting/environment-variables"
+            ]
+          },
+          {
+            "group": "Platform Features",
+            "pages": [
+              "features/courses",
+              "features/organizations",
+              "features/users-and-groups",
+              "features/content-types",
+              "features/ai-features",
+              "features/communities",
+              "features/certifications"
+            ]
+          },
+          {
+            "group": "Development",
+            "pages": [
+              "development/setup",
+              "development/architecture",
+              "development/contributing",
+              "development/testing"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Authentication",
+            "pages": [
+              "api-reference/authentication/overview",
+              "api-reference/authentication/login",
+              "api-reference/authentication/register",
+              "api-reference/authentication/api-tokens"
+            ]
+          },
+          {
+            "group": "Core Resources",
+            "pages": [
+              "api-reference/organizations/list",
+              "api-reference/organizations/create",
+              "api-reference/users/list",
+              "api-reference/users/get",
+              "api-reference/courses/list",
+              "api-reference/courses/create",
+              "api-reference/courses/get",
+              "api-reference/chapters/list",
+              "api-reference/chapters/create",
+              "api-reference/activities/list",
+              "api-reference/activities/create"
+            ]
+          },
+          {
+            "group": "Content",
+            "pages": [
+              "api-reference/collections/list",
+              "api-reference/communities/list",
+              "api-reference/communities/discussions",
+              "api-reference/docs/docspaces",
+              "api-reference/podcasts/list",
+              "api-reference/playgrounds/list"
+            ]
+          },
+          {
+            "group": "AI & Advanced",
+            "pages": [
+              "api-reference/ai/overview",
+              "api-reference/ai/magic-blocks",
+              "api-reference/ai/course-planning",
+              "api-reference/ai/rag",
+              "api-reference/analytics/overview",
+              "api-reference/certifications/list"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Dynamic notion-like blocks-based course editor",
+    "Multi-organization support with role-based access control",
+    "AI-powered content generation and student assistance",
+    "Comprehensive content types: videos, documents, quizzes, podcasts",
+    "Real-time collaboration with Tiptap and Hocuspocus",
+    "Course progress tracking and certifications",
+    "Communities and discussion forums",
+    "Code playgrounds with execution support",
+    "Self-hosted deployment with Docker and CLI tools",
+    "RESTful API with FastAPI backend"
+  ],
+  "publicApiSurface": [
+    "POST /api/v1/auth/login",
+    "POST /api/v1/auth/register",
+    "GET /api/v1/orgs",
+    "POST /api/v1/orgs",
+    "GET /api/v1/courses",
+    "POST /api/v1/courses",
+    "GET /api/v1/courses/{course_id}",
+    "GET /api/v1/chapters",
+    "POST /api/v1/chapters",
+    "GET /api/v1/activities",
+    "POST /api/v1/activities",
+    "GET /api/v1/users",
+    "GET /api/v1/collections",
+    "POST /api/v1/collections",
+    "GET /api/v1/communities",
+    "POST /api/v1/ai/magic-blocks",
+    "POST /api/v1/ai/course-planning",
+    "GET /api/v1/analytics",
+    "GET /api/v1/certifications",
+    "GET /api/v1/playgrounds",
+    "learnhouse setup",
+    "learnhouse start",
+    "learnhouse stop",
+    "learnhouse logs",
+    "learnhouse backup",
+    "learnhouse doctor"
+  ]
+}
