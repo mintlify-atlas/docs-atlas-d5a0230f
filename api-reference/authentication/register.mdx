@@ -1,0 +1,354 @@
+---
+title: 'Register'
+api: 'POST /api/v1/users/{org_id}'
+description: 'Create a new user account with organization membership'
+---
+
+## Endpoint
+
+<ParamField path="endpoint" type="string">
+  `POST /api/v1/users/{org_id}`
+</ParamField>
+
+## Path Parameters
+
+<ParamField path="org_id" type="integer" required>
+  Organization ID to join upon registration
+</ParamField>
+
+## Request Body
+
+<ParamField body="username" type="string" required>
+  Unique username for the account
+</ParamField>
+
+<ParamField body="email" type="string" required>
+  Valid email address (must be unique)
+</ParamField>
+
+<ParamField body="password" type="string" required>
+  Password meeting security requirements
+</ParamField>
+
+<ParamField body="first_name" type="string" default="">
+  User's first name
+</ParamField>
+
+<ParamField body="last_name" type="string" default="">
+  User's last name
+</ParamField>
+
+<ParamField body="avatar_image" type="string" default="">
+  URL to avatar image
+</ParamField>
+
+<ParamField body="bio" type="string" default="">
+  User biography
+</ParamField>
+
+<ParamField body="details" type="object" default="{}">
+  Additional user details (JSON object)
+</ParamField>
+
+<ParamField body="profile" type="object" default="{}">
+  User profile information (JSON object)
+</ParamField>
+
+## Password Requirements
+
+Passwords must meet the following complexity requirements:
+
+- Minimum length (configured per deployment)
+- May require uppercase letters
+- May require lowercase letters
+- May require numbers
+- May require special characters
+
+<Warning>
+  If password requirements are not met, the API returns a `400 Bad Request` with detailed validation errors.
+</Warning>
+
+## Response
+
+<ResponseField name="id" type="integer">
+  User ID
+</ResponseField>
+
+<ResponseField name="user_uuid" type="string">
+  Unique user identifier (format: `user_{uuid}`)
+</ResponseField>
+
+<ResponseField name="username" type="string">
+  Username
+</ResponseField>
+
+<ResponseField name="email" type="string">
+  User's email address
+</ResponseField>
+
+<ResponseField name="first_name" type="string">
+  User's first name
+</ResponseField>
+
+<ResponseField name="last_name" type="string">
+  User's last name
+</ResponseField>
+
+<ResponseField name="email_verified" type="boolean">
+  Email verification status (false for new accounts in SaaS mode)
+</ResponseField>
+
+<ResponseField name="avatar_image" type="string">
+  URL to user's avatar image
+</ResponseField>
+
+<ResponseField name="bio" type="string">
+  User's biography
+</ResponseField>
+
+<ResponseField name="last_login_at" type="string" nullable>
+  ISO timestamp of last login (null for new accounts)
+</ResponseField>
+
+<ResponseField name="signup_method" type="string">
+  Signup method ("email", "google", or "invite")
+</ResponseField>
+
+<ResponseField name="is_superadmin" type="boolean">
+  Whether user has superadmin privileges (always false for new registrations)
+</ResponseField>
+
+## Email Verification
+
+### SaaS Mode
+In SaaS deployments:
+- Email verification is **required** before login
+- Verification email sent automatically upon registration
+- Users must click the verification link before they can log in
+
+### Self-Hosted Mode
+In self-hosted (OSS) deployments:
+- Email verification is **not required**
+- Accounts are automatically verified upon creation
+- Users can log in immediately
+
+## Organization Join Mechanisms
+
+Organizations can have different join mechanisms:
+
+### Open Registration
+Anyone can join the organization:
+
+```bash
+curl -X POST https://api.learnhouse.app/api/v1/users/123 \
+  -H "Content-Type: application/json" \
+  -d '{
+    "username": "johndoe",
+    "email": "john@example.com",
+    "password": "SecurePassword123!",
+    "first_name": "John",
+    "last_name": "Doe"
+  }'
+```
+
+### Invite-Only
+Requires an invite code:
+
+```bash
+curl -X POST https://api.learnhouse.app/api/v1/users/123/invite/abc123xyz \
+  -H "Content-Type: application/json" \
+  -d '{
+    "username": "johndoe",
+    "email": "john@example.com",
+    "password": "SecurePassword123!"
+  }'
+```
+
+<Note>
+  Use `POST /api/v1/users/{org_id}/invite/{invite_code}` for invite-only organizations.
+</Note>
+
+## Error Responses
+
+<ResponseField name="400 Bad Request" type="error">
+  Invalid input or duplicate account
+  
+  <Expandable title="Weak Password">
+    <ResponseField name="code" type="string">
+      `WEAK_PASSWORD`
+    </ResponseField>
+    
+    <ResponseField name="message" type="string">
+      "Password does not meet security requirements"
+    </ResponseField>
+    
+    <ResponseField name="errors" type="array">
+      List of validation errors
+    </ResponseField>
+    
+    <ResponseField name="requirements" type="object">
+      Password requirements configuration
+    </ResponseField>
+  </Expandable>
+  
+  <Expandable title="Duplicate Username">
+    ```json
+    {
+      "detail": "Username already exists"
+    }
+    ```
+  </Expandable>
+  
+  <Expandable title="Duplicate Email">
+    ```json
+    {
+      "detail": "Email already exists"
+    }
+    ```
+  </Expandable>
+  
+  <Expandable title="Organization Not Found">
+    ```json
+    {
+      "detail": "Organization does not exist"
+    }
+    ```
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="403 Forbidden" type="error">
+  Organization requires invite code
+  
+  ```json
+  {
+    "detail": "You need an invite to join this organization"
+  }
+  ```
+</ResponseField>
+
+## Examples
+
+<CodeGroup>
+```bash cURL - Basic Registration
+curl -X POST https://api.learnhouse.app/api/v1/users/123 \
+  -H "Content-Type: application/json" \
+  -d '{
+    "username": "johndoe",
+    "email": "john@example.com",
+    "password": "SecurePassword123!",
+    "first_name": "John",
+    "last_name": "Doe",
+    "bio": "Learning enthusiast"
+  }'
+```
+
+```bash cURL - With Invite Code
+curl -X POST https://api.learnhouse.app/api/v1/users/123/invite/xyz789 \
+  -H "Content-Type: application/json" \
+  -d '{
+    "username": "janedoe",
+    "email": "jane@example.com",
+    "password": "AnotherSecure123!"
+  }'
+```
+
+```javascript JavaScript
+const response = await fetch('https://api.learnhouse.app/api/v1/users/123', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({
+    username: 'johndoe',
+    email: 'john@example.com',
+    password: 'SecurePassword123!',
+    first_name: 'John',
+    last_name: 'Doe',
+  }),
+});
+
+const user = await response.json();
+console.log('User created:', user.user_uuid);
+```
+
+```python Python
+import requests
+
+response = requests.post(
+    'https://api.learnhouse.app/api/v1/users/123',
+    json={
+        'username': 'johndoe',
+        'email': 'john@example.com',
+        'password': 'SecurePassword123!',
+        'first_name': 'John',
+        'last_name': 'Doe',
+    }
+)
+
+user = response.json()
+print(f"User created: {user['user_uuid']}")
+```
+</CodeGroup>
+
+## Response Example
+
+```json
+{
+  "id": 456,
+  "user_uuid": "user_b2c3d4e5-f6a7-8901-bcde-f12345678901",
+  "username": "johndoe",
+  "email": "john@example.com",
+  "first_name": "John",
+  "last_name": "Doe",
+  "email_verified": false,
+  "avatar_image": "",
+  "bio": "Learning enthusiast",
+  "last_login_at": null,
+  "signup_method": "email",
+  "is_superadmin": false
+}
+```
+
+## Registration Flow
+
+1. **Password Validation** - Validates password complexity
+2. **Organization Check** - Verifies organization exists and join mechanism
+3. **Usage Limits** - Checks organization member limits
+4. **Duplicate Validation** - Checks for existing username/email
+5. **User Creation** - Creates user record with hashed password
+6. **Organization Linking** - Links user to organization with default role
+7. **Email Sending** - Sends verification email (SaaS) or welcome email (OSS)
+8. **Analytics Tracking** - Records user signup event
+
+## User Roles
+
+New users are assigned a default role (typically "Student" or "Member") when joining an organization. Role ID `4` is the default for new registrations.
+
+## Alternative Endpoints
+
+### Register Without Organization
+
+Create a user without immediate organization membership:
+
+<ParamField path="endpoint" type="string">
+  `POST /api/v1/users/`
+</ParamField>
+
+This endpoint:
+- Does not link user to any organization
+- Sends welcome email instead of verification email
+- Useful for OAuth signups or admin-created accounts
+
+## Related Endpoints
+
+<CardGroup cols={2}>
+  <Card title="Login" icon="right-to-bracket" href="/api-reference/authentication/login">
+    Authenticate and obtain JWT tokens
+  </Card>
+  <Card title="Verify Email" icon="envelope-circle-check" href="/api-reference/authentication/verify-email">
+    Verify email address with token
+  </Card>
+  <Card title="Resend Verification" icon="paper-plane" href="/api-reference/authentication/resend-verification">
+    Request new verification email
+  </Card>
+</CardGroup>

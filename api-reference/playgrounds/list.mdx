@@ -1,0 +1,164 @@
+---
+title: List Playgrounds
+api: GET /api/v1/playgrounds/org/{org_id}
+---
+
+Retrieve all playgrounds for a specific organization.
+
+<Note>
+  Playgrounds require the playgrounds feature to be enabled for your organization.
+</Note>
+
+## Path Parameters
+
+<ParamField path="org_id" type="integer" required>
+  The unique identifier of the organization
+</ParamField>
+
+## Response
+
+Returns an array of playground objects.
+
+<ResponseField name="id" type="integer">
+  Unique identifier for the playground
+</ResponseField>
+
+<ResponseField name="playground_uuid" type="string">
+  UUID of the playground
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  Playground name
+</ResponseField>
+
+<ResponseField name="description" type="string">
+  Description of the playground
+</ResponseField>
+
+<ResponseField name="thumbnail_image" type="string">
+  URL or path to the thumbnail image
+</ResponseField>
+
+<ResponseField name="access_type" type="string">
+  Access control type: `public` (anonymous users), `authenticated` (logged in users), or `restricted` (user groups only)
+</ResponseField>
+
+<ResponseField name="published" type="boolean">
+  Whether the playground is published and visible
+</ResponseField>
+
+<ResponseField name="course_uuid" type="string">
+  UUID of linked course (for RAG integration)
+</ResponseField>
+
+<ResponseField name="html_content" type="string">
+  HTML content of the playground
+</ResponseField>
+
+<ResponseField name="org_id" type="integer">
+  ID of the organization
+</ResponseField>
+
+<ResponseField name="org_uuid" type="string">
+  UUID of the organization
+</ResponseField>
+
+<ResponseField name="org_slug" type="string">
+  Slug of the organization
+</ResponseField>
+
+<ResponseField name="course_id" type="integer">
+  ID of the linked course (internal)
+</ResponseField>
+
+<ResponseField name="created_by" type="integer">
+  User ID of the creator
+</ResponseField>
+
+<ResponseField name="author_username" type="string">
+  Username of the author
+</ResponseField>
+
+<ResponseField name="author_first_name" type="string">
+  First name of the author
+</ResponseField>
+
+<ResponseField name="author_last_name" type="string">
+  Last name of the author
+</ResponseField>
+
+<ResponseField name="author_user_uuid" type="string">
+  UUID of the author
+</ResponseField>
+
+<ResponseField name="author_avatar_image" type="string">
+  Avatar image of the author
+</ResponseField>
+
+<ResponseField name="creation_date" type="string">
+  ISO 8601 timestamp of when the playground was created
+</ResponseField>
+
+<ResponseField name="update_date" type="string">
+  ISO 8601 timestamp of when the playground was last updated
+</ResponseField>
+
+## Example Request
+
+```bash
+curl -X GET "https://api.learnhouse.app/api/v1/playgrounds/org/123" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+## Example Response
+
+```json
+[
+  {
+    "id": 1,
+    "playground_uuid": "550e8400-e29b-41d4-a716-446655440000",
+    "name": "Interactive Python Tutorial",
+    "description": "Learn Python basics with interactive exercises",
+    "thumbnail_image": "playgrounds/python-tutorial.jpg",
+    "access_type": "authenticated",
+    "published": true,
+    "course_uuid": "abc123-def456-ghi789",
+    "html_content": "<div>...</div>",
+    "org_id": 123,
+    "org_uuid": "org-550e8400-e29b-41d4-a716-446655440000",
+    "org_slug": "my-org",
+    "course_id": 456,
+    "created_by": 789,
+    "author_username": "johndoe",
+    "author_first_name": "John",
+    "author_last_name": "Doe",
+    "author_user_uuid": "user-660e8400-e29b-41d4-a716-446655440001",
+    "author_avatar_image": "avatars/johndoe.jpg",
+    "creation_date": "2024-01-15T10:30:00Z",
+    "update_date": "2024-02-20T14:45:00Z"
+  },
+  {
+    "id": 2,
+    "playground_uuid": "770e8400-e29b-41d4-a716-446655440002",
+    "name": "JavaScript Code Lab",
+    "description": "Experiment with JavaScript in a safe environment",
+    "thumbnail_image": "playgrounds/js-lab.jpg",
+    "access_type": "public",
+    "published": true,
+    "course_uuid": null,
+    "html_content": "<div>...</div>",
+    "org_id": 123,
+    "org_uuid": "org-550e8400-e29b-41d4-a716-446655440000",
+    "org_slug": "my-org",
+    "course_id": null,
+    "created_by": 789,
+    "author_username": "johndoe",
+    "author_first_name": "John",
+    "author_last_name": "Doe",
+    "author_user_uuid": "user-660e8400-e29b-41d4-a716-446655440001",
+    "author_avatar_image": "avatars/johndoe.jpg",
+    "creation_date": "2024-02-01T09:15:00Z",
+    "update_date": "2024-03-10T16:20:00Z"
+  }
+]
+```

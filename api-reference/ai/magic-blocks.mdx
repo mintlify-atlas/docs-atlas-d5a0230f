@@ -1,0 +1,229 @@
+---
+title: 'MagicBlocks'
+description: 'AI-powered content block generation with iterative refinement'
+---
+
+## Overview
+
+MagicBlocks enables AI-powered generation and iteration of content blocks within activities. Each session supports multiple iterations to refine the generated HTML content.
+
+## Start MagicBlock Session
+
+<CodeGroup>
+```bash POST /api/v1/ai/magicblocks/start
+curl -X POST "https://api.learnhouse.app/api/v1/ai/magicblocks/start" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "activity_uuid": "activity_abc123",
+    "block_uuid": "block_xyz789",
+    "prompt": "Create an interactive quiz about photosynthesis",
+    "context": {
+      "course_title": "Biology 101",
+      "course_description": "Introduction to biology",
+      "activity_name": "Chapter 3: Photosynthesis",
+      "activity_content_summary": "Overview of how plants convert light to energy"
+    }
+  }'
+```
+</CodeGroup>
+
+Starts a new MagicBlock generation session with streaming response.
+
+### Request Body
+
+<ParamField body="activity_uuid" type="string" required>
+  UUID of the activity containing the block
+</ParamField>
+
+<ParamField body="block_uuid" type="string" required>
+  UUID of the specific block to generate content for
+</ParamField>
+
+<ParamField body="prompt" type="string" required>
+  User's instruction for what content to generate
+</ParamField>
+
+<ParamField body="context" type="object" required>
+  Context information about the course and activity
+  
+  <Expandable title="context properties">
+    <ParamField body="course_title" type="string" required>
+      Title of the course
+    </ParamField>
+    
+    <ParamField body="course_description" type="string" required>
+      Description of the course
+    </ParamField>
+    
+    <ParamField body="activity_name" type="string" required>
+      Name of the current activity
+    </ParamField>
+    
+    <ParamField body="activity_content_summary" type="string" required>
+      Summary of the activity's content
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+### Response (SSE Stream)
+
+Returns Server-Sent Events with the following event types:
+
+<ResponseField name="type" type="string">
+  Event type: `chunk`, `done`, or `error`
+</ResponseField>
+
+<ResponseField name="content" type="string">
+  HTML content chunk (for `chunk` events)
+</ResponseField>
+
+<ResponseField name="session_uuid" type="string">
+  Session identifier (for `done` events)
+</ResponseField>
+
+### Example SSE Stream
+
+```json
+data: {"type": "chunk", "content": "<div class=\"quiz\">"}
+
+data: {"type": "chunk", "content": "<h3>Photosynthesis Quiz</h3>"}
+
+data: {"type": "done", "session_uuid": "session_abc123"}
+```
+
+<Note>
+The first AI request consumes 1 AI credit. The session UUID is used for subsequent iterations.
+</Note>
+
+---
+
+## Iterate MagicBlock Session
+
+<CodeGroup>
+```bash POST /api/v1/ai/magicblocks/iterate
+curl -X POST "https://api.learnhouse.app/api/v1/ai/magicblocks/iterate" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "session_uuid": "session_abc123",
+    "activity_uuid": "activity_abc123",
+    "block_uuid": "block_xyz789",
+    "message": "Make the quiz multiple choice instead of true/false",
+    "current_html": "<div class=\"quiz\">...</div>"
+  }'
+```
+</CodeGroup>
+
+Continue an existing session with refinement instructions.
+
+### Request Body
+
+<ParamField body="session_uuid" type="string" required>
+  UUID from the previous start/iterate response
+</ParamField>
+
+<ParamField body="activity_uuid" type="string" required>
+  Must match the activity_uuid from session start
+</ParamField>
+
+<ParamField body="block_uuid" type="string" required>
+  Must match the block_uuid from session start
+</ParamField>
+
+<ParamField body="message" type="string" required>
+  Refinement instructions for the AI
+</ParamField>
+
+<ParamField body="current_html" type="string">
+  Current HTML content to iterate on. If omitted, uses session's stored HTML
+</ParamField>
+
+### Iteration Limits
+
+<Warning>
+Each session is limited to **5 iterations** (defined by `MAX_ITERATIONS`). Exceeding this returns a `400` error.
+</Warning>
+
+### Response
+
+Same SSE stream format as the start endpoint.
+
+---
+
+## Get Session State
+
+<CodeGroup>
+```bash GET /api/v1/ai/magicblocks/session/{session_uuid}
+curl "https://api.learnhouse.app/api/v1/ai/magicblocks/session/session_abc123" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+</CodeGroup>
+
+Retrieve the current state of a MagicBlock session.
+
+### Path Parameters
+
+<ParamField path="session_uuid" type="string" required>
+  The session UUID
+</ParamField>
+
+### Response
+
+<ResponseField name="session_uuid" type="string">
+  Session identifier
+</ResponseField>
+
+<ResponseField name="iteration_count" type="integer">
+  Number of iterations performed (0-5)
+</ResponseField>
+
+<ResponseField name="max_iterations" type="integer">
+  Maximum allowed iterations (typically 5)
+</ResponseField>
+
+<ResponseField name="html_content" type="string">
+  Current generated HTML content
+</ResponseField>
+
+<ResponseField name="message_history" type="array">
+  Array of conversation messages
+  
+  <Expandable title="message properties">
+    <ResponseField name="role" type="string">
+      Either `user` or `model`
+    </ResponseField>
+    
+    <ResponseField name="content" type="string">
+      Message content
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Example Response
+
+```json
+{
+  "session_uuid": "session_abc123",
+  "iteration_count": 2,
+  "max_iterations": 5,
+  "html_content": "<div class=\"quiz\">...</div>",
+  "message_history": [
+    {
+      "role": "user",
+      "content": "Create an interactive quiz about photosynthesis"
+    },
+    {
+      "role": "model",
+      "content": "<div class=\"quiz\">...</div>"
+    }
+  ]
+}
+```
+
+## Implementation Details
+
+- **Session Storage**: Sessions are stored in Redis with TTL
+- **AI Credits**: Each start/iterate call deducts 1 credit
+- **Model Selection**: Based on organization plan (see overview)
+- **Source Code**: `apps/api/src/routers/ai/magicblocks.py:69`

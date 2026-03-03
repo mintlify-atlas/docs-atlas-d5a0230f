@@ -1,0 +1,871 @@
+---
+title: CLI Reference
+description: Complete command reference for the LearnHouse CLI
+---
+
+## Overview
+
+The LearnHouse CLI (`npx learnhouse`) is the official command-line tool for deploying and managing LearnHouse instances. It provides an interactive setup wizard, deployment management, diagnostics, and maintenance utilities.
+
+## Installation
+
+The CLI is available via npx (no installation required):
+
+```bash
+npx learnhouse [command]
+```
+
+Or install globally:
+
+```bash
+npm install -g @learnhouse/cli
+learnhouse [command]
+```
+
+## Global Options
+
+```bash
+learnhouse --help        # Show help
+learnhouse --version     # Show CLI version
+```
+
+## Commands
+
+### `setup`
+
+Interactive setup wizard for creating a new LearnHouse deployment.
+
+```bash
+npx learnhouse setup
+```
+
+**Description**
+
+Guides you through:
+- Installation directory selection
+- Release channel (stable or dev)
+- Domain and SSL configuration
+- Database and Redis setup (local or external)
+- Organization details
+- Admin account creation
+- Optional features (AI, email, S3, OAuth, Unsplash)
+
+**Steps**
+
+1. **Install Directory**: Where to create the deployment files (default: `./learnhouse`)
+2. **Domain Configuration**: Domain name, HTTP port, SSL options
+3. **Database & Redis**: Choose local Docker or external services
+4. **Organization Setup**: Name and URL slug
+5. **Admin Account**: Email and password for the initial admin user
+6. **Optional Features**: Enable integrations as needed
+
+**Generated Files**
+
+- `docker-compose.yml`: Container orchestration
+- `.env`: Environment variables and secrets
+- `extra/Caddyfile` or `extra/nginx.prod.conf`: Proxy configuration
+- `learnhouse.config.json`: CLI metadata
+
+**Example**
+
+```bash
+$ npx learnhouse setup
+
+┌ LearnHouse Setup Wizard
+│
+├─ Step 1/6: Install Directory
+│  Where should LearnHouse be installed? ./learnhouse
+│
+├─ Step 2/6: Domain Configuration
+│  Domain: learn.example.com
+│  HTTP Port: 443
+│  Enable HTTPS? Yes
+│  SSL Mode: Auto SSL (Caddy)
+│
+├─ Step 3/6: Database & Redis
+│  Use local Docker database? Yes
+│  Use local Docker Redis? Yes
+│
+├─ Step 4/6: Organization Setup
+│  Organization name: Acme University
+│  Organization slug: acme
+│
+├─ Step 5/6: Admin Account
+│  Admin email: admin@example.com
+│  Admin password: ********
+│
+├─ Step 6/6: Optional Features
+│  Enable AI features? Yes
+│  Gemini API key: ********
+│  Enable email? Yes
+│  Email provider: resend
+│  ...
+│
+├─ Configuration Summary
+│  Directory:     ./learnhouse
+│  Channel:       Stable
+│  URL:           https://learn.example.com
+│  ...
+│
+└─ LearnHouse is installed!
+   URL:       https://learn.example.com
+   Admin:     admin@example.com
+   Password:  ********
+```
+
+**Notes**
+
+- The wizard allows navigating back to previous steps
+- All secrets are automatically generated (JWT keys, passwords)
+- Domain must point to server IP if using Auto SSL
+- Port must be available (wizard checks availability)
+
+---
+
+### `start`
+
+Start LearnHouse services.
+
+```bash
+npx learnhouse start
+```
+
+**Description**
+
+Starts all Docker Compose services defined in the deployment. Equivalent to `docker compose up -d`.
+
+**Prerequisites**
+
+- Must be run from a directory containing a LearnHouse installation (with `learnhouse.config.json`)
+- Docker must be running
+
+**Example**
+
+```bash
+$ cd /path/to/learnhouse
+$ npx learnhouse start
+
+┌ Starting LearnHouse
+│
+└ LearnHouse is running!
+```
+
+**Equivalent Docker Command**
+
+```bash
+docker compose up -d
+```
+
+---
+
+### `stop`
+
+Stop LearnHouse services.
+
+```bash
+npx learnhouse stop
+```
+
+**Description**
+
+Stops all running containers without removing them. Data volumes are preserved.
+
+**Example**
+
+```bash
+$ npx learnhouse stop
+
+┌ Stopping LearnHouse
+│
+└ LearnHouse stopped.
+```
+
+**Equivalent Docker Command**
+
+```bash
+docker compose down
+```
+
+---
+
+### `logs`
+
+Stream logs from LearnHouse services.
+
+```bash
+npx learnhouse logs
+```
+
+**Description**
+
+Streams real-time logs from all running containers. Press Ctrl+C to stop.
+
+**Behavior**
+
+- First tries `docker compose logs -f` if in install directory
+- Falls back to `docker logs` for detected containers
+- Automatically detects deployment ID
+- Filters to show only running containers
+
+**Example**
+
+```bash
+$ npx learnhouse logs
+
+Streaming logs (Ctrl+C to stop)...
+
+learnhouse-app    | Starting server on port 3000
+learnhouse-db     | database system is ready to accept connections
+learnhouse-redis  | Ready to accept connections
+```
+
+**Equivalent Docker Command**
+
+```bash
+docker compose logs -f
+```
+
+---
+
+### `config`
+
+Show current LearnHouse configuration.
+
+```bash
+npx learnhouse config
+```
+
+**Description**
+
+Displays deployment configuration summary from `learnhouse.config.json`.
+
+**Output**
+
+```bash
+$ npx learnhouse config
+
+┌ LearnHouse Configuration
+│
+│  Version:      1.0.0
+│  Created:      2024-03-15T10:30:00Z
+│  Directory:    /home/user/learnhouse
+│  URL:          https://learn.example.com
+│  Org slug:     acme
+│
+│  Full config: /home/user/learnhouse/learnhouse.config.json
+│  Environment: /home/user/learnhouse/.env (contains secrets)
+```
+
+---
+
+### `backup`
+
+Backup and restore LearnHouse database.
+
+```bash
+npx learnhouse backup [archive] [options]
+```
+
+**Arguments**
+
+- `archive`: (Optional) Path to backup archive for restore
+
+**Options**
+
+- `--restore`: Restore from a backup archive
+
+**Description**
+
+Creates or restores database backups. Only works with local Docker databases.
+
+**Creating a Backup**
+
+```bash
+$ npx learnhouse backup
+
+┌ LearnHouse Backup
+│
+├ What would you like to do?
+│ > Create a backup
+│   Restore from a backup
+│
+├ Creating database dump...
+├ Database dump created
+├ Creating archive...
+├ Archive created
+│
+└ Backup complete!
+   File: /home/user/learnhouse/backups/learnhouse-backup-2024-03-15T10-30-00.tar.gz
+   Size: 15.3 MB
+   
+   Restore with: npx learnhouse backup --restore <path>
+```
+
+**Restoring a Backup**
+
+```bash
+$ npx learnhouse backup --restore ./backups/learnhouse-backup-2024-03-15T10-30-00.tar.gz
+
+┌ LearnHouse Restore
+│
+│ This will overwrite the current database with the backup data.
+│ Are you sure? Yes
+│
+├ Extracting backup archive...
+├ Archive extracted
+├ Restoring database...
+├ Database restored
+│
+│ Backup contains a .env file. Restore it? No
+│
+└ Restore complete!
+   You may want to restart services: npx learnhouse stop && npx learnhouse start
+```
+
+**Interactive Mode**
+
+```bash
+$ npx learnhouse backup
+
+│ What would you like to do?
+│ > Create a backup
+│   Restore from a backup
+```
+
+**Backup Contents**
+
+- PostgreSQL database dump (`database.sql`)
+- `.env` file (optionally restored)
+
+**Backup Location**
+
+`<install-dir>/backups/learnhouse-backup-<timestamp>.tar.gz`
+
+**Limitations**
+
+- Only supports local Docker databases
+- For external databases, use your provider's backup tools
+- Database container must be running
+
+---
+
+### `deployments`
+
+Manage deployments and resource limits.
+
+```bash
+npx learnhouse deployments
+```
+
+**Description**
+
+View all LearnHouse deployments on the system or configure resource limits.
+
+**Actions**
+
+1. **View deployments**: List all LearnHouse deployments and container status
+2. **Set resource limits**: Configure memory limits for services
+
+**Viewing Deployments**
+
+```bash
+$ npx learnhouse deployments
+
+┌ LearnHouse Deployments
+│
+│ What would you like to do?
+│ > View deployments
+│   Set resource limits
+│
+│ Found 2 deployments
+│
+│  Deployment a1b2c3d4  2/3 running
+│
+│    ●  learnhouse-app-a1b2c3d4    Up 2 hours
+│    ●  learnhouse-db-a1b2c3d4     Up 2 hours
+│    ●  learnhouse-redis-a1b2c3d4  Exited (0) 5 minutes ago
+│
+│  Deployment e5f6g7h8  3/3 running
+│
+│    ●  learnhouse-app-e5f6g7h8    Up 1 day
+│    ●  learnhouse-db-e5f6g7h8     Up 1 day
+│    ●  learnhouse-redis-e5f6g7h8  Up 1 day
+```
+
+**Setting Resource Limits**
+
+```bash
+$ npx learnhouse deployments
+
+│ What would you like to do?
+│   View deployments
+│ > Set resource limits
+│
+├ Current Resource Usage
+│ CONTAINER              CPU %   MEM USAGE / LIMIT     MEM %
+│ learnhouse-app         2.5%    456MiB / 1GiB        44.5%
+│ learnhouse-db          0.8%    128MiB / 512MiB      25.0%
+│ learnhouse-redis       0.2%    45MiB / 256MiB       17.6%
+│
+├ Set Memory Limits
+│ Examples: 256m, 512m, 1g, 2g (leave empty to skip)
+│
+│ Memory limit for learnhouse-app (current: 1g): 2g
+│ Memory limit for db (current: 512m): 1g
+│ Memory limit for redis (current: 256m): 512m
+│
+├ docker-compose.yml updated
+│ Restart services to apply limits? Yes
+│
+├ Restarting services...
+└ Services restarted
+```
+
+**Supported Services**
+
+- `learnhouse-app`: Main application
+- `db`: PostgreSQL database
+- `redis`: Redis cache
+
+**Format**
+
+Memory limits use Docker format:
+- `256m`: 256 megabytes
+- `1g`: 1 gigabyte
+- `2g`: 2 gigabytes
+
+---
+
+### `doctor`
+
+Diagnose common issues with LearnHouse.
+
+```bash
+npx learnhouse doctor
+```
+
+**Description**
+
+Runs comprehensive diagnostics to identify deployment issues.
+
+**Checks**
+
+1. **Docker Environment**
+   - Docker installed
+   - Docker daemon running
+   - Docker Compose v2 available
+
+2. **Containers**
+   - Container status (running/stopped/restarting)
+   - Per-service status
+
+3. **Restart Counts**
+   - Number of container restarts
+   - Warns if restart count > 3
+
+4. **Network**
+   - HTTP port availability
+   - DNS resolution for domain
+
+5. **Disk**
+   - Available disk space
+   - Docker volume usage
+
+6. **Log Analysis**
+   - Scans logs for ERROR/FATAL/Traceback patterns
+   - Shows recent errors from each container
+
+7. **Environment File**
+   - Validates required environment variables
+   - Checks secret strength (minimum length)
+
+8. **Image Freshness**
+   - Shows current image digest for each container
+
+**Example Output**
+
+```bash
+$ npx learnhouse doctor
+
+┌ LearnHouse Doctor
+│
+├ Docker Environment
+│  ✓ Docker installed
+│  ✓ Docker daemon running
+│  ✓ Docker Compose v2 available
+│
+├ Containers
+│  ✓ learnhouse-app running
+│  ✓ db running
+│  ! redis is restarting
+│    Fix: Check logs: npx learnhouse logs
+│
+├ Restart Counts
+│  ✓ learnhouse-app — 0 restarts
+│  ✓ db — 0 restarts
+│  ! redis has restarted 5 times
+│    Fix: Check container logs for crash reasons
+│
+├ Network
+│  ✓ Port 80 in use (by LearnHouse services)
+│  ✓ DNS resolves for learn.example.com
+│
+├ Disk
+│  ✓ Disk space available: 45G
+│  TYPE      TOTAL     ACTIVE    SIZE      RECLAIMABLE
+│  Images    12        3         2.1GB     1.5GB (71%)
+│  Containers 8        3         125MB     0B (0%)
+│  Volumes   4         4         850MB     0B (0%)
+│
+├ Log Analysis
+│  ✓ learnhouse-app — no errors in recent logs
+│  ✓ db — no errors in recent logs
+│  ! redis — 2 error(s) in last 50 log lines
+│    ERROR: Out of memory
+│    FATAL: Can't allocate memory
+│
+├ Environment File
+│  ✓ All required environment variables present
+│
+├ Image Freshness
+│  ✓ learnhouse-app — image: sha256:a1b2c3
+│  ✓ db — image: sha256:d4e5f6
+│  ✓ redis — image: sha256:g7h8i9
+│
+└ Diagnosis complete
+```
+
+**Status Indicators**
+
+- `✓` (green): Check passed
+- `!` (yellow): Warning, issue detected
+- `✗` (red): Critical failure
+
+**Required Environment Variables Checked**
+
+- `LEARNHOUSE_DOMAIN`
+- `LEARNHOUSE_SQL_CONNECTION_STRING`
+- `LEARNHOUSE_REDIS_CONNECTION_STRING`
+- `LEARNHOUSE_AUTH_JWT_SECRET_KEY`
+- `NEXTAUTH_SECRET`
+- `NEXTAUTH_URL`
+
+**Secret Strength Check**
+
+- `LEARNHOUSE_AUTH_JWT_SECRET_KEY` (min 8 chars)
+- `NEXTAUTH_SECRET` (min 8 chars)
+- `POSTGRES_PASSWORD` (min 8 chars)
+
+---
+
+### `shell`
+
+Open a shell in a LearnHouse container.
+
+```bash
+npx learnhouse shell
+```
+
+**Description**
+
+Provides interactive shell access to running containers for debugging and maintenance.
+
+**Usage**
+
+```bash
+$ npx learnhouse shell
+
+│ Select a container:
+│ > learnhouse-app (learnhouse-app-a1b2c3d4)
+│   db (learnhouse-db-a1b2c3d4)
+│   redis (learnhouse-redis-a1b2c3d4)
+│
+│ Connecting to learnhouse-app-a1b2c3d4... (type "exit" to leave)
+
+/app #
+```
+
+**Shell Types**
+
+- `/bin/sh`: Default shell (Alpine Linux containers)
+- `/bin/bash`: Available in some containers
+
+**Common Tasks**
+
+```bash
+# In learnhouse-app container
+/app # ls -la
+/app # cat .env
+/app # ps aux
+
+# In db container
+/app # psql -U learnhouse
+learnhouse=# \dt
+learnhouse=# SELECT * FROM users LIMIT 5;
+learnhouse=# \q
+
+# In redis container
+/data # redis-cli
+127.0.0.1:6379> PING
+PONG
+127.0.0.1:6379> KEYS *
+127.0.0.1:6379> exit
+```
+
+**Exit Shell**
+
+```bash
+/app # exit
+```
+
+**Equivalent Docker Command**
+
+```bash
+docker exec -it <container-name> /bin/sh
+```
+
+---
+
+### `dev`
+
+Start development environment.
+
+```bash
+npx learnhouse dev
+```
+
+**Description**
+
+Starts a local development environment for LearnHouse contributors. Runs database and Redis in Docker, with API, Web, and Collab services running locally with hot-reload.
+
+**Prerequisites**
+
+- Must be run from within the LearnHouse monorepo
+- Requires: Docker, Bun (for frontend), Python + uv (for backend)
+
+**Services**
+
+- **DB + Redis**: Docker containers (`learnhouse-db-dev`, `learnhouse-redis-dev`)
+- **API**: Python FastAPI server (port 8000)
+- **Web**: Next.js frontend (port 3000)
+- **Collab**: Collaboration WebSocket server (port 4000)
+
+**Interactive Controls**
+
+```
+────────────────────────────────────────────────────────────
+ra restart api  rw restart web  rc restart collab  rb restart all  q quit
+────────────────────────────────────────────────────────────
+```
+
+**Keyboard Shortcuts**
+
+- `ra`: Restart API server
+- `rw`: Restart Web server
+- `rc`: Restart Collab server
+- `rb`: Restart all servers
+- `q` or `Ctrl+C`: Quit (leaves DB/Redis running)
+
+**Example**
+
+```bash
+$ cd /path/to/learnhouse/repo
+$ npx learnhouse dev
+
+┌ LearnHouse Dev Mode
+│
+│ Admin email: admin@school.dev
+│ Admin password: ********
+│
+├ Starting DB and Redis containers...
+├ Containers started
+├ Waiting for DB and Redis to be healthy...
+├ DB and Redis are healthy
+│
+├ API, Web, and Collab servers started
+│
+│ Thank you for contributing to LearnHouse!
+│
+────────────────────────────────────────────────────────────
+ra restart api  rw restart web  rc restart collab  rb restart all  q quit
+────────────────────────────────────────────────────────────
+
+[api] Starting server on port 8000
+[web] ready - started server on 0.0.0.0:3000
+[collab] WebSocket server listening on port 4000
+```
+
+**Auto-Install Dependencies**
+
+The dev command automatically installs missing dependencies:
+- `bun install` for web and collab
+- `uv sync` for api
+
+**Persistent Infrastructure**
+
+When you quit (`q`), the DB and Redis containers remain running for the next session. To stop them:
+
+```bash
+docker compose -f dev/docker-compose.yml -p learnhouse-dev down
+```
+
+**Not for Production**
+
+This command is only for local development. For production deployments, use `npx learnhouse setup`.
+
+---
+
+### Other Commands
+
+The following commands are available in the source but not exposed in the main CLI:
+
+**`update`** (apps/cli/src/commands/update.ts)
+
+Update LearnHouse to the latest version:
+
+```bash
+npx learnhouse update
+```
+
+Pulls latest images and restarts services.
+
+**`status`** (apps/cli/src/commands/status.ts)
+
+Show service status:
+
+```bash
+npx learnhouse status
+```
+
+Displays URL and container status.
+
+**`health`** (apps/cli/src/commands/health.ts)
+
+Quick health check:
+
+```bash
+npx learnhouse health
+```
+
+Checks:
+- Container status
+- Database connectivity
+- Redis connectivity
+- HTTP endpoint
+- Disk usage
+- Resource usage
+
+---
+
+## Common Workflows
+
+### Initial Setup
+
+```bash
+npx learnhouse setup
+# Follow the wizard prompts
+```
+
+### Daily Management
+
+```bash
+# Start services
+npx learnhouse start
+
+# Check logs
+npx learnhouse logs
+
+# Stop services
+npx learnhouse stop
+```
+
+### Troubleshooting
+
+```bash
+# Run diagnostics
+npx learnhouse doctor
+
+# Check configuration
+npx learnhouse config
+
+# View deployments
+npx learnhouse deployments
+
+# Access container shell for debugging
+npx learnhouse shell
+```
+
+### Maintenance
+
+```bash
+# Create backup before updates
+npx learnhouse backup
+
+# Update LearnHouse
+npx learnhouse update
+
+# Verify services are healthy
+npx learnhouse logs
+```
+
+### Scaling
+
+```bash
+# View current resource usage
+npx learnhouse deployments
+# Select "Set resource limits"
+
+# Restart to apply changes
+npx learnhouse stop
+npx learnhouse start
+```
+
+## Exit Codes
+
+- `0`: Success
+- `1`: Error (configuration missing, Docker not running, command failed, etc.)
+
+## Environment Variables
+
+The CLI reads configuration from:
+
+1. `learnhouse.config.json` (CLI metadata)
+2. `.env` (application configuration)
+
+See [Environment Variables](/self-hosting/environment-variables) for details.
+
+## Debugging
+
+For CLI debugging, check:
+
+```bash
+# Verbose Docker output
+DEBUG=* npx learnhouse <command>
+
+# Check CLI version
+npx learnhouse --version
+
+# View help
+npx learnhouse --help
+npx learnhouse <command> --help
+```
+
+## See Also
+
+<CardGroup cols={2}>
+  <Card title="Deployment Guide" icon="rocket" href="/self-hosting/deployment">
+    Complete deployment walkthrough
+  </Card>
+
+  <Card title="Configuration" icon="gear" href="/self-hosting/configuration">
+    Configuration reference and best practices
+  </Card>
+
+  <Card title="Environment Variables" icon="code" href="/self-hosting/environment-variables">
+    All environment variables
+  </Card>
+
+  <Card title="Docker Compose" icon="docker" href="/self-hosting/docker-compose">
+    Docker Compose setup details
+  </Card>
+</CardGroup>

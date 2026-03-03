@@ -1,0 +1,158 @@
+---
+title: "List Activities"
+api: "GET /api/v1/activities/chapter/{chapter_id}"
+description: "Get all activities for a specific chapter"
+---
+
+## Authentication
+
+Requires authentication. Access depends on course visibility and user permissions.
+
+## Path Parameters
+
+<ParamField path="chapter_id" type="integer" required>
+  Chapter ID
+</ParamField>
+
+## Response
+
+<ResponseField name="activities" type="array">
+  Array of activity objects
+  
+  <Expandable title="Activity Object">
+    <ResponseField name="id" type="integer">
+      Activity ID
+    </ResponseField>
+    
+    <ResponseField name="activity_uuid" type="string">
+      Activity UUID
+    </ResponseField>
+    
+    <ResponseField name="name" type="string">
+      Activity name
+    </ResponseField>
+    
+    <ResponseField name="activity_type" type="string">
+      Activity type:
+      - `TYPE_VIDEO` - Video content
+      - `TYPE_DOCUMENT` - Document/PDF content
+      - `TYPE_DYNAMIC` - Dynamic/interactive page
+      - `TYPE_ASSIGNMENT` - Assignment or exercise
+      - `TYPE_CUSTOM` - Custom activity type
+      - `TYPE_SCORM` - SCORM package
+    </ResponseField>
+    
+    <ResponseField name="activity_sub_type" type="string">
+      Activity subtype:
+      - `SUBTYPE_VIDEO_YOUTUBE` - YouTube video
+      - `SUBTYPE_VIDEO_HOSTED` - Hosted video
+      - `SUBTYPE_DOCUMENT_PDF` - PDF document
+      - `SUBTYPE_DOCUMENT_DOC` - Document file
+      - `SUBTYPE_DYNAMIC_PAGE` - Dynamic page
+      - `SUBTYPE_ASSIGNMENT_ANY` - Any assignment type
+      - `SUBTYPE_SCORM_12` - SCORM 1.2
+      - `SUBTYPE_SCORM_2004` - SCORM 2004
+    </ResponseField>
+    
+    <ResponseField name="content" type="object">
+      Activity content (structure varies by activity type)
+    </ResponseField>
+    
+    <ResponseField name="details" type="object">
+      Additional activity details and metadata
+    </ResponseField>
+    
+    <ResponseField name="published" type="boolean">
+      Whether the activity is published
+    </ResponseField>
+    
+    <ResponseField name="org_id" type="integer">
+      Organization ID
+    </ResponseField>
+    
+    <ResponseField name="course_id" type="integer">
+      Course ID
+    </ResponseField>
+    
+    <ResponseField name="current_version" type="integer">
+      Current version number of the activity
+    </ResponseField>
+    
+    <ResponseField name="last_modified_by_id" type="integer">
+      ID of user who last modified the activity
+    </ResponseField>
+    
+    <ResponseField name="last_modified_by_username" type="string">
+      Username of user who last modified the activity
+    </ResponseField>
+    
+    <ResponseField name="creation_date" type="string">
+      ISO timestamp of activity creation
+    </ResponseField>
+    
+    <ResponseField name="update_date" type="string">
+      ISO timestamp of last update
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<RequestExample>
+```bash cURL
+curl -X GET "https://your-instance.com/api/v1/activities/chapter/1" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+[
+  {
+    "id": 1,
+    "activity_uuid": "activity_xyz789",
+    "name": "Welcome Video",
+    "activity_type": "TYPE_VIDEO",
+    "activity_sub_type": "SUBTYPE_VIDEO_HOSTED",
+    "content": {
+      "video_url": "https://example.com/videos/welcome.mp4",
+      "duration": 300
+    },
+    "details": {
+      "transcript": "Welcome to the course..."
+    },
+    "published": true,
+    "org_id": 1,
+    "course_id": 1,
+    "current_version": 1,
+    "last_modified_by_id": 123,
+    "last_modified_by_username": "instructor",
+    "creation_date": "2024-01-16T10:00:00Z",
+    "update_date": "2024-01-16T10:00:00Z"
+  },
+  {
+    "id": 2,
+    "activity_uuid": "activity_abc456",
+    "name": "Course Introduction",
+    "activity_type": "TYPE_DYNAMIC",
+    "activity_sub_type": "SUBTYPE_DYNAMIC_PAGE",
+    "content": {
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "Welcome to Introduction to Python!"
+        }
+      ]
+    },
+    "details": {},
+    "published": true,
+    "org_id": 1,
+    "course_id": 1,
+    "current_version": 2,
+    "last_modified_by_id": 123,
+    "last_modified_by_username": "instructor",
+    "creation_date": "2024-01-16T11:00:00Z",
+    "update_date": "2024-02-01T14:00:00Z"
+  }
+]
+```
+</ResponseExample>
+

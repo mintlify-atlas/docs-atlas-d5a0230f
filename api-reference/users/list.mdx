@@ -1,0 +1,188 @@
+---
+title: "List Users"
+api: "GET /api/v1/orgs/{org_id}/users"
+description: "Get organization users with pagination, search, and filtering capabilities"
+---
+
+## Authentication
+
+Requires authentication. Only organization members can list other members.
+
+## Security
+
+- Maximum limit is 100 to prevent data dumping attacks
+- Requires authentication (no anonymous access)
+- Only org members can list other org members
+
+## Path Parameters
+
+<ParamField path="org_id" type="string" required>
+  Organization ID or UUID
+</ParamField>
+
+## Query Parameters
+
+<ParamField query="page" type="integer" default="1">
+  Page number (minimum: 1)
+</ParamField>
+
+<ParamField query="limit" type="integer" default="20">
+  Items per page (minimum: 1, maximum: 100)
+</ParamField>
+
+<ParamField query="search" type="string" default="">
+  Search query to filter users by name, email, or username
+</ParamField>
+
+<ParamField query="usergroup_id" type="integer">
+  Filter by usergroup membership
+</ParamField>
+
+<ParamField query="usergroup_filter" type="string">
+  Membership filter: `in_group` or `not_in_group`
+</ParamField>
+
+<ParamField query="sort_order" type="string" default="desc">
+  Sort order for join date: `asc` or `desc`
+</ParamField>
+
+<ParamField query="role_id" type="integer">
+  Filter by role ID
+</ParamField>
+
+<ParamField query="status" type="string">
+  Filter by verification status: `verified` or `unverified`
+</ParamField>
+
+## Response
+
+<ResponseField name="users" type="array">
+  Array of organization user objects
+  
+  <Expandable title="User Object">
+    <ResponseField name="user" type="object">
+      User information
+      
+      <Expandable title="User Details">
+        <ResponseField name="id" type="integer">
+          User ID
+        </ResponseField>
+        
+        <ResponseField name="user_uuid" type="string">
+          User UUID
+        </ResponseField>
+        
+        <ResponseField name="username" type="string">
+          Username
+        </ResponseField>
+        
+        <ResponseField name="first_name" type="string">
+          First name
+        </ResponseField>
+        
+        <ResponseField name="last_name" type="string">
+          Last name
+        </ResponseField>
+        
+        <ResponseField name="email" type="string">
+          Email address
+        </ResponseField>
+        
+        <ResponseField name="avatar_image" type="string">
+          URL to avatar image
+        </ResponseField>
+        
+        <ResponseField name="bio" type="string">
+          User biography
+        </ResponseField>
+        
+        <ResponseField name="email_verified" type="boolean">
+          Whether email is verified
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+    
+    <ResponseField name="role" type="object">
+      User's role in the organization
+      
+      <Expandable title="Role Details">
+        <ResponseField name="id" type="integer">
+          Role ID
+        </ResponseField>
+        
+        <ResponseField name="role_uuid" type="string">
+          Role UUID
+        </ResponseField>
+        
+        <ResponseField name="name" type="string">
+          Role name
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+    
+    <ResponseField name="usergroups" type="array">
+      Array of usergroups the user belongs to
+    </ResponseField>
+    
+    <ResponseField name="joined_at" type="string">
+      ISO timestamp of when user joined the organization
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="total" type="integer">
+  Total number of users matching the filters
+</ResponseField>
+
+<ResponseField name="page" type="integer">
+  Current page number
+</ResponseField>
+
+<ResponseField name="limit" type="integer">
+  Items per page
+</ResponseField>
+
+<RequestExample>
+```bash cURL
+curl -X GET "https://your-instance.com/api/v1/orgs/1/users?page=1&limit=20&search=john" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+```bash With Filters
+curl -X GET "https://your-instance.com/api/v1/orgs/1/users?page=1&limit=20&role_id=3&status=verified&sort_order=asc" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+{
+  "users": [
+    {
+      "user": {
+        "id": 123,
+        "user_uuid": "user_abc123",
+        "username": "johndoe",
+        "first_name": "John",
+        "last_name": "Doe",
+        "email": "john@example.com",
+        "avatar_image": "https://example.com/avatar.jpg",
+        "bio": "Learning enthusiast",
+        "email_verified": true
+      },
+      "role": {
+        "id": 3,
+        "role_uuid": "role_instructor",
+        "name": "Instructor"
+      },
+      "usergroups": [],
+      "joined_at": "2024-01-15T10:00:00Z"
+    }
+  ],
+  "total": 1,
+  "page": 1,
+  "limit": 20
+}
+```
+</ResponseExample>
+

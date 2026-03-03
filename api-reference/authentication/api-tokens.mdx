@@ -1,0 +1,476 @@
+---
+title: 'API Tokens'
+description: 'Manage API tokens for programmatic access to the LearnHouse API'
+---
+
+## Overview
+
+API tokens provide secure, programmatic access to the LearnHouse API. They are ideal for:
+
+- Integrations with third-party services
+- CI/CD pipelines
+- Automated scripts and tools
+- Server-to-server communication
+
+## Token Features
+
+<CardGroup cols={2}>
+  <Card title="Organization Scoped" icon="building">
+    Each token is scoped to a specific organization
+  </Card>
+  <Card title="Configurable Rights" icon="shield-check">
+    Fine-grained permission control
+  </Card>
+  <Card title="Optional Expiration" icon="clock">
+    Set expiration dates or create permanent tokens
+  </Card>
+  <Card title="Usage Tracking" icon="chart-line">
+    Monitor last usage timestamp
+  </Card>
+</CardGroup>
+
+## Token Format
+
+API tokens use a prefix-based format for easy identification:
+
+- Prefix: `lh_` (first 12 characters visible)
+- Full token shown only once upon creation
+- Stored as SHA-256 hash in database
+
+<Warning>
+  **Security**: The full token value is only shown once upon creation. Store it securely immediately. You cannot retrieve it later.
+</Warning>
+
+## Create API Token
+
+<ParamField path="endpoint" type="string">
+  `POST /api/v1/orgs/{org_id}/api-tokens`
+</ParamField>
+
+### Path Parameters
+
+<ParamField path="org_id" type="integer" required>
+  Organization ID for the token scope
+</ParamField>
+
+### Request Body
+
+<ParamField body="name" type="string" required>
+  Token name (max 100 characters)
+</ParamField>
+
+<ParamField body="description" type="string">
+  Token description (max 500 characters)
+</ParamField>
+
+<ParamField body="rights" type="object">
+  Permission rights for the token (follows organization rights structure)
+</ParamField>
+
+<ParamField body="expires_at" type="string" nullable>
+  ISO 8601 timestamp for token expiration (null = never expires)
+</ParamField>
+
+### Response
+
+<ResponseField name="token" type="string">
+  **Full API token** - Only shown once! Store securely.
+</ResponseField>
+
+<ResponseField name="token_uuid" type="string">
+  Unique token identifier (format: `apitoken_{uuid}`)
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  Token name
+</ResponseField>
+
+<ResponseField name="description" type="string" nullable>
+  Token description
+</ResponseField>
+
+<ResponseField name="token_prefix" type="string">
+  First 12 characters of the token (e.g., "lh_abc12345")
+</ResponseField>
+
+<ResponseField name="org_id" type="integer">
+  Organization ID
+</ResponseField>
+
+<ResponseField name="rights" type="object" nullable>
+  Token permissions
+</ResponseField>
+
+<ResponseField name="created_by_user_id" type="integer">
+  ID of user who created the token
+</ResponseField>
+
+<ResponseField name="creation_date" type="string">
+  ISO timestamp of creation
+</ResponseField>
+
+<ResponseField name="expires_at" type="string" nullable>
+  ISO timestamp of expiration
+</ResponseField>
+
+### Example
+
+<CodeGroup>
+```bash cURL
+curl -X POST https://api.learnhouse.app/api/v1/orgs/123/api-tokens \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <your_access_token>" \
+  -d '{
+    "name": "CI/CD Pipeline",
+    "description": "Token for automated deployments",
+    "rights": {
+      "courses": {
+        "action_read": true,
+        "action_create": false
+      }
+    },
+    "expires_at": "2027-12-31T23:59:59Z"
+  }'
+```
+
+```javascript JavaScript
+const response = await fetch(
+  'https://api.learnhouse.app/api/v1/orgs/123/api-tokens',
+  {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer <your_access_token>',
+    },
+    body: JSON.stringify({
+      name: 'CI/CD Pipeline',
+      description: 'Token for automated deployments',
+      expires_at: '2027-12-31T23:59:59Z',
+    }),
+  }
+);
+
+const data = await response.json();
+// IMPORTANT: Store data.token securely - you won't see it again!
+console.log('Token:', data.token);
+```
+
+```python Python
+import requests
+
+response = requests.post(
+    'https://api.learnhouse.app/api/v1/orgs/123/api-tokens',
+    headers={
+        'Authorization': 'Bearer <your_access_token>',
+    },
+    json={
+        'name': 'CI/CD Pipeline',
+        'description': 'Token for automated deployments',
+        'expires_at': '2027-12-31T23:59:59Z',
+    }
+)
+
+data = response.json()
+# IMPORTANT: Store data['token'] securely!
+print(f"Token: {data['token']}")
+```
+</CodeGroup>
+
+## List API Tokens
+
+<ParamField path="endpoint" type="string">
+  `GET /api/v1/orgs/{org_id}/api-tokens`
+</ParamField>
+
+Returns all API tokens for an organization (without the full token secret).
+
+### Path Parameters
+
+<ParamField path="org_id" type="integer" required>
+  Organization ID
+</ParamField>
+
+### Response
+
+Array of token objects (without the `token` field):
+
+<ResponseField name="id" type="integer">
+  Token database ID
+</ResponseField>
+
+<ResponseField name="token_uuid" type="string">
+  Token UUID
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  Token name
+</ResponseField>
+
+<ResponseField name="token_prefix" type="string">
+  Token prefix (first 12 characters)
+</ResponseField>
+
+<ResponseField name="is_active" type="boolean">
+  Whether token is active (false if revoked)
+</ResponseField>
+
+<ResponseField name="last_used_at" type="string" nullable>
+  ISO timestamp of last usage
+</ResponseField>
+
+<ResponseField name="expires_at" type="string" nullable>
+  ISO timestamp of expiration
+</ResponseField>
+
+### Example
+
+```bash
+curl -X GET https://api.learnhouse.app/api/v1/orgs/123/api-tokens \
+  -H "Authorization: Bearer <your_access_token>"
+```
+
+## Get API Token
+
+<ParamField path="endpoint" type="string">
+  `GET /api/v1/orgs/{org_id}/api-tokens/{token_uuid}`
+</ParamField>
+
+Get details of a specific API token.
+
+### Path Parameters
+
+<ParamField path="org_id" type="integer" required>
+  Organization ID
+</ParamField>
+
+<ParamField path="token_uuid" type="string" required>
+  Token UUID (format: `apitoken_{uuid}`)
+</ParamField>
+
+### Example
+
+```bash
+curl -X GET https://api.learnhouse.app/api/v1/orgs/123/api-tokens/apitoken_abc123 \
+  -H "Authorization: Bearer <your_access_token>"
+```
+
+## Update API Token
+
+<ParamField path="endpoint" type="string">
+  `PUT /api/v1/orgs/{org_id}/api-tokens/{token_uuid}`
+</ParamField>
+
+Update token name, description, rights, or expiration. Cannot change the token secret (use regenerate for that).
+
+### Path Parameters
+
+<ParamField path="org_id" type="integer" required>
+  Organization ID
+</ParamField>
+
+<ParamField path="token_uuid" type="string" required>
+  Token UUID
+</ParamField>
+
+### Request Body
+
+All fields are optional:
+
+<ParamField body="name" type="string">
+  New token name
+</ParamField>
+
+<ParamField body="description" type="string">
+  New token description
+</ParamField>
+
+<ParamField body="rights" type="object">
+  Updated permissions
+</ParamField>
+
+<ParamField body="expires_at" type="string" nullable>
+  New expiration timestamp
+</ParamField>
+
+### Example
+
+```bash
+curl -X PUT https://api.learnhouse.app/api/v1/orgs/123/api-tokens/apitoken_abc123 \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <your_access_token>" \
+  -d '{
+    "name": "Updated Token Name",
+    "description": "New description"
+  }'
+```
+
+## Regenerate API Token
+
+<ParamField path="endpoint" type="string">
+  `POST /api/v1/orgs/{org_id}/api-tokens/{token_uuid}/regenerate`
+</ParamField>
+
+Generate a new token secret. The old token immediately stops working.
+
+<Warning>
+  **Breaking Change**: The old token is immediately revoked. Update all systems using the old token.
+</Warning>
+
+### Path Parameters
+
+<ParamField path="org_id" type="integer" required>
+  Organization ID
+</ParamField>
+
+<ParamField path="token_uuid" type="string" required>
+  Token UUID
+</ParamField>
+
+### Response
+
+Returns the same response as creating a new token, including the new full token value.
+
+### Example
+
+```bash
+curl -X POST https://api.learnhouse.app/api/v1/orgs/123/api-tokens/apitoken_abc123/regenerate \
+  -H "Authorization: Bearer <your_access_token>"
+```
+
+## Revoke API Token
+
+<ParamField path="endpoint" type="string">
+  `DELETE /api/v1/orgs/{org_id}/api-tokens/{token_uuid}`
+</ParamField>
+
+Revoke an API token. The token immediately stops working. This action cannot be undone.
+
+### Path Parameters
+
+<ParamField path="org_id" type="integer" required>
+  Organization ID
+</ParamField>
+
+<ParamField path="token_uuid" type="string" required>
+  Token UUID
+</ParamField>
+
+### Response
+
+```json
+{
+  "message": "Token revoked successfully"
+}
+```
+
+### Example
+
+```bash
+curl -X DELETE https://api.learnhouse.app/api/v1/orgs/123/api-tokens/apitoken_abc123 \
+  -H "Authorization: Bearer <your_access_token>"
+```
+
+## Using API Tokens
+
+Include the API token in the `Authorization` header as a Bearer token:
+
+```bash
+curl -X GET https://api.learnhouse.app/api/v1/orgs/123/courses \
+  -H "Authorization: Bearer lh_your_api_token_here"
+```
+
+### Token Scope
+
+API tokens can only access resources within their organization scope:
+
+- ✅ Can access: `/api/v1/orgs/123/courses` (same org)
+- ❌ Cannot access: `/api/v1/orgs/456/courses` (different org)
+
+## Rate Limiting
+
+Token creation and regeneration are rate-limited to prevent abuse:
+
+<ResponseField name="429 Too Many Requests" type="error">
+  ```json
+  {
+    "detail": "Too many token creation requests. Try again in 60 seconds."
+  }
+  ```
+</ResponseField>
+
+## Permissions Required
+
+API token management requires specific organization permissions:
+
+- **Create**: `roles.action_create` permission
+- **List/Get**: `roles.action_read` permission
+- **Update/Regenerate**: `roles.action_update` permission
+- **Revoke**: `roles.action_delete` permission
+
+## Security Best Practices
+
+<AccordionGroup>
+  <Accordion title="Store Tokens Securely">
+    - Never commit tokens to version control
+    - Use environment variables or secret management systems
+    - Encrypt tokens at rest
+    - Limit access to token storage
+  </Accordion>
+  
+  <Accordion title="Use Minimal Permissions">
+    - Grant only necessary rights to each token
+    - Create separate tokens for different purposes
+    - Review and update rights regularly
+  </Accordion>
+  
+  <Accordion title="Set Expiration Dates">
+    - Use expiration dates for temporary integrations
+    - Rotate tokens periodically
+    - Monitor expiring tokens
+  </Accordion>
+  
+  <Accordion title="Monitor Usage">
+    - Track `last_used_at` timestamps
+    - Revoke unused tokens
+    - Audit token activity regularly
+  </Accordion>
+  
+  <Accordion title="Rotate Compromised Tokens">
+    - Immediately revoke compromised tokens
+    - Use regenerate endpoint to rotate secrets
+    - Investigate unauthorized usage
+  </Accordion>
+</AccordionGroup>
+
+## Error Codes
+
+<ResponseField name="400 Bad Request" type="error">
+  Invalid input (name too long, invalid rights structure, etc.)
+</ResponseField>
+
+<ResponseField name="401 Unauthorized" type="error">
+  Missing or invalid authentication
+</ResponseField>
+
+<ResponseField name="403 Forbidden" type="error">
+  Insufficient permissions for the operation
+</ResponseField>
+
+<ResponseField name="404 Not Found" type="error">
+  Token or organization not found
+</ResponseField>
+
+<ResponseField name="429 Too Many Requests" type="error">
+  Rate limit exceeded for token creation/regeneration
+</ResponseField>
+
+## Related Resources
+
+<CardGroup cols={2}>
+  <Card title="Authentication Overview" icon="shield" href="/api-reference/authentication/overview">
+    Learn about authentication methods
+  </Card>
+  <Card title="Permissions" icon="lock" href="/concepts/permissions">
+    Understand the rights system
+  </Card>
+</CardGroup>

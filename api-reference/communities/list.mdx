@@ -1,0 +1,108 @@
+---
+title: List Communities
+api: GET /api/v1/communities/org/{org_id}/page/{page}/limit/{limit}
+---
+
+Retrieve a paginated list of communities for a specific organization.
+
+## Path Parameters
+
+<ParamField path="org_id" type="integer" required>
+  The unique identifier of the organization
+</ParamField>
+
+<ParamField path="page" type="integer" default="1">
+  Page number for pagination (starts at 1)
+</ParamField>
+
+<ParamField path="limit" type="integer" default="10">
+  Number of communities to return per page (maximum: 100)
+</ParamField>
+
+## Response
+
+Returns an array of community objects.
+
+<ResponseField name="id" type="integer">
+  Unique identifier for the community
+</ResponseField>
+
+<ResponseField name="community_uuid" type="string">
+  UUID of the community
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  Name of the community
+</ResponseField>
+
+<ResponseField name="description" type="string">
+  Description of the community
+</ResponseField>
+
+<ResponseField name="public" type="boolean">
+  Whether the community is publicly accessible
+</ResponseField>
+
+<ResponseField name="thumbnail_image" type="string">
+  URL or path to the community thumbnail image
+</ResponseField>
+
+<ResponseField name="org_id" type="integer">
+  ID of the organization that owns this community
+</ResponseField>
+
+<ResponseField name="course_id" type="integer | null">
+  ID of the linked course (if any)
+</ResponseField>
+
+<ResponseField name="moderation_words" type="array">
+  List of words flagged for moderation
+</ResponseField>
+
+<ResponseField name="creation_date" type="string">
+  ISO 8601 timestamp of when the community was created
+</ResponseField>
+
+<ResponseField name="update_date" type="string">
+  ISO 8601 timestamp of when the community was last updated
+</ResponseField>
+
+## Example Request
+
+```bash
+curl -X GET "https://api.learnhouse.app/api/v1/communities/org/123/page/1/limit/10" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+## Example Response
+
+```json
+[
+  {
+    "id": 1,
+    "community_uuid": "550e8400-e29b-41d4-a716-446655440000",
+    "name": "Python Developers",
+    "description": "A community for Python enthusiasts and developers",
+    "public": true,
+    "thumbnail_image": "communities/python-devs.jpg",
+    "org_id": 123,
+    "course_id": 456,
+    "moderation_words": [],
+    "creation_date": "2024-01-15T10:30:00Z",
+    "update_date": "2024-02-20T14:45:00Z"
+  },
+  {
+    "id": 2,
+    "community_uuid": "660e8400-e29b-41d4-a716-446655440001",
+    "name": "Web Design Hub",
+    "description": "Share and discuss web design trends and techniques",
+    "public": true,
+    "thumbnail_image": "communities/web-design.jpg",
+    "org_id": 123,
+    "course_id": null,
+    "moderation_words": ["spam", "inappropriate"],
+    "creation_date": "2024-02-01T09:15:00Z",
+    "update_date": "2024-03-10T16:20:00Z"
+  }
+]
+```

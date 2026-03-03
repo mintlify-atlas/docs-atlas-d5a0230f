@@ -1,0 +1,168 @@
+---
+title: List Podcasts
+api: GET /api/v1/podcasts/org_slug/{org_slug}/page/{page}/limit/{limit}
+---
+
+Retrieve a paginated list of podcasts for a specific organization.
+
+## Path Parameters
+
+<ParamField path="org_slug" type="string" required>
+  Organization slug identifier
+</ParamField>
+
+<ParamField path="page" type="integer" required>
+  Page number for pagination (starts at 1)
+</ParamField>
+
+<ParamField path="limit" type="integer" required>
+  Number of podcasts to return per page
+</ParamField>
+
+## Query Parameters
+
+<ParamField query="include_unpublished" type="boolean" default="false">
+  Include unpublished podcasts in results (requires appropriate permissions)
+</ParamField>
+
+## Response
+
+Returns an array of podcast objects with episode counts.
+
+<ResponseField name="id" type="integer">
+  Unique identifier for the podcast
+</ResponseField>
+
+<ResponseField name="podcast_uuid" type="string">
+  UUID of the podcast
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  Podcast name
+</ResponseField>
+
+<ResponseField name="description" type="string">
+  Short description of the podcast
+</ResponseField>
+
+<ResponseField name="about" type="string">
+  Detailed information about the podcast
+</ResponseField>
+
+<ResponseField name="tags" type="string">
+  Comma-separated tags for categorization
+</ResponseField>
+
+<ResponseField name="thumbnail_image" type="string">
+  URL or path to the podcast thumbnail image
+</ResponseField>
+
+<ResponseField name="public" type="boolean">
+  Whether the podcast is publicly accessible
+</ResponseField>
+
+<ResponseField name="published" type="boolean">
+  Whether the podcast is published
+</ResponseField>
+
+<ResponseField name="org_id" type="integer">
+  ID of the organization that owns this podcast
+</ResponseField>
+
+<ResponseField name="authors" type="array">
+  Array of author objects with their roles and authorship status
+</ResponseField>
+
+<ResponseField name="episode_count" type="integer">
+  Total number of episodes in this podcast
+</ResponseField>
+
+<ResponseField name="seo" type="object">
+  SEO metadata including title, description, Open Graph, and Twitter Card settings
+</ResponseField>
+
+<ResponseField name="creation_date" type="string">
+  ISO 8601 timestamp of when the podcast was created
+</ResponseField>
+
+<ResponseField name="update_date" type="string">
+  ISO 8601 timestamp of when the podcast was last updated
+</ResponseField>
+
+## Example Request
+
+```bash
+curl -X GET "https://api.learnhouse.app/api/v1/podcasts/org_slug/my-org/page/1/limit/10" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+## Example Response
+
+```json
+[
+  {
+    "id": 1,
+    "podcast_uuid": "550e8400-e29b-41d4-a716-446655440000",
+    "name": "Tech Talks Daily",
+    "description": "Daily discussions on the latest in technology",
+    "about": "Join us every day as we explore cutting-edge technology trends...",
+    "tags": "technology,programming,innovation",
+    "thumbnail_image": "podcasts/tech-talks-daily.jpg",
+    "public": true,
+    "published": true,
+    "org_id": 123,
+    "authors": [
+      {
+        "user": {
+          "id": 456,
+          "username": "johndoe",
+          "first_name": "John",
+          "last_name": "Doe"
+        },
+        "authorship": "creator",
+        "authorship_status": "active",
+        "creation_date": "2024-01-15T10:30:00Z",
+        "update_date": "2024-01-15T10:30:00Z"
+      }
+    ],
+    "episode_count": 42,
+    "seo": {
+      "title": "Tech Talks Daily - Your Daily Tech Podcast",
+      "description": "Stay updated with daily tech discussions",
+      "og_image": "podcasts/tech-talks-og.jpg"
+    },
+    "creation_date": "2024-01-15T10:30:00Z",
+    "update_date": "2024-03-10T16:20:00Z"
+  },
+  {
+    "id": 2,
+    "podcast_uuid": "660e8400-e29b-41d4-a716-446655440001",
+    "name": "Learning Journey",
+    "description": "Stories of continuous learning and growth",
+    "about": "Interviews with lifelong learners sharing their experiences...",
+    "tags": "education,learning,growth",
+    "thumbnail_image": "podcasts/learning-journey.jpg",
+    "public": true,
+    "published": true,
+    "org_id": 123,
+    "authors": [
+      {
+        "user": {
+          "id": 789,
+          "username": "janesmith",
+          "first_name": "Jane",
+          "last_name": "Smith"
+        },
+        "authorship": "creator",
+        "authorship_status": "active",
+        "creation_date": "2024-02-01T09:15:00Z",
+        "update_date": "2024-02-01T09:15:00Z"
+      }
+    ],
+    "episode_count": 28,
+    "seo": null,
+    "creation_date": "2024-02-01T09:15:00Z",
+    "update_date": "2024-03-05T11:30:00Z"
+  }
+]
+```

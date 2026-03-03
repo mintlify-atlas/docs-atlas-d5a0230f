@@ -1,0 +1,63 @@
+---
+title: 'AI Features Overview'
+description: 'AI-powered features in LearnHouse including MagicBlocks, Course Planning, and RAG Copilot'
+---
+
+## Overview
+
+LearnHouse provides advanced AI features to help educators create engaging content and assist learners:
+
+- **MagicBlocks**: AI-powered content block generation and iteration
+- **Course Planning**: Automated course structure creation from descriptions
+- **RAG Copilot**: Intelligent chatbot grounded in course content
+
+## AI Credits
+
+All AI endpoints consume AI credits from your organization's quota. Credits are:
+- Checked before each request
+- Deducted upon successful API calls
+- Tracked per organization
+
+If credits are exhausted, requests will return a `403` error.
+
+## AI Model Selection
+
+The AI model used depends on your organization's plan:
+
+### MagicBlocks
+- **Pro/Enterprise**: `gemini-3-flash-preview`
+- **Standard/Free**: `gemini-2.5-flash-lite`
+
+### Course Planning
+- **Pro/Enterprise**: `gemini-2.5-pro`
+- **Standard/Free**: `gemini-2.5-flash`
+
+### RAG Copilot
+- All plans: `gemini-2.5-flash`
+
+## Streaming Responses
+
+Most AI endpoints return **Server-Sent Events (SSE)** streams for real-time content generation:
+
+```bash
+curl -N -H "Authorization: Bearer YOUR_TOKEN" \
+  "https://api.learnhouse.app/api/v1/ai/magicblocks/start"
+```
+
+<Note>
+SSE streams require the `-N` flag in curl to disable buffering.
+</Note>
+
+## Related Endpoints
+
+<CardGroup cols={2}>
+  <Card title="MagicBlocks" icon="wand-magic-sparkles" href="/api-reference/ai/magic-blocks">
+    Generate and iterate on content blocks
+  </Card>
+  <Card title="Course Planning" icon="book" href="/api-reference/ai/course-planning">
+    AI-powered course structure creation
+  </Card>
+  <Card title="RAG Copilot" icon="robot" href="/api-reference/ai/rag">
+    Intelligent course-aware chatbot
+  </Card>
+</CardGroup>

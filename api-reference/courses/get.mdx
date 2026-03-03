@@ -1,0 +1,200 @@
+---
+title: "Get Course"
+api: "GET /api/v1/courses/{course_uuid}"
+description: "Get detailed information about a specific course"
+---
+
+## Authentication
+
+Requires authentication. Access depends on course visibility and user permissions.
+
+## Path Parameters
+
+<ParamField path="course_uuid" type="string" required>
+  Course UUID identifier
+</ParamField>
+
+## Response
+
+<ResponseField name="id" type="integer">
+  Course ID
+</ResponseField>
+
+<ResponseField name="course_uuid" type="string">
+  Course UUID
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  Course name
+</ResponseField>
+
+<ResponseField name="description" type="string">
+  Brief course description
+</ResponseField>
+
+<ResponseField name="about" type="string">
+  Detailed course information
+</ResponseField>
+
+<ResponseField name="learnings" type="string">
+  What students will learn
+</ResponseField>
+
+<ResponseField name="tags" type="string">
+  Course tags
+</ResponseField>
+
+<ResponseField name="org_id" type="integer">
+  Organization ID
+</ResponseField>
+
+<ResponseField name="public" type="boolean">
+  Public accessibility
+</ResponseField>
+
+<ResponseField name="published" type="boolean">
+  Publication status
+</ResponseField>
+
+<ResponseField name="open_to_contributors" type="boolean">
+  Contributor acceptance status
+</ResponseField>
+
+<ResponseField name="thumbnail_type" type="string">
+  Thumbnail type
+</ResponseField>
+
+<ResponseField name="thumbnail_image" type="string">
+  URL to thumbnail image
+</ResponseField>
+
+<ResponseField name="thumbnail_video" type="string">
+  URL to thumbnail video
+</ResponseField>
+
+<ResponseField name="authors" type="array">
+  Course authors with roles
+  
+  <Expandable title="Author Object">
+    <ResponseField name="user" type="object">
+      User information
+    </ResponseField>
+    
+    <ResponseField name="authorship" type="string">
+      Author role: `CREATOR`, `MAINTAINER`, or `CONTRIBUTOR`
+    </ResponseField>
+    
+    <ResponseField name="authorship_status" type="string">
+      Status: `ACTIVE`, `PENDING`, or `INACTIVE`
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="seo" type="object">
+  SEO configuration
+  
+  <Expandable title="SEO Fields">
+    <ResponseField name="title" type="string">
+      SEO title
+    </ResponseField>
+    
+    <ResponseField name="description" type="string">
+      SEO description
+    </ResponseField>
+    
+    <ResponseField name="keywords" type="string">
+      SEO keywords
+    </ResponseField>
+    
+    <ResponseField name="og_title" type="string">
+      Open Graph title
+    </ResponseField>
+    
+    <ResponseField name="og_description" type="string">
+      Open Graph description
+    </ResponseField>
+    
+    <ResponseField name="og_image" type="string">
+      Open Graph image URL
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="creation_date" type="string">
+  ISO timestamp of creation
+</ResponseField>
+
+<ResponseField name="update_date" type="string">
+  ISO timestamp of last update
+</ResponseField>
+
+<RequestExample>
+```bash cURL
+curl -X GET "https://your-instance.com/api/v1/courses/course_abc123" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+```bash Get by ID
+curl -X GET "https://your-instance.com/api/v1/courses/id/1" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+```bash Get with Metadata
+curl -X GET "https://your-instance.com/api/v1/courses/course_abc123/meta" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+{
+  "id": 1,
+  "course_uuid": "course_abc123",
+  "name": "Introduction to Python",
+  "description": "Learn Python programming from scratch",
+  "about": "This comprehensive course covers Python fundamentals...",
+  "learnings": "Variables, Functions, OOP, Web Development",
+  "tags": "python,programming,beginner",
+  "org_id": 1,
+  "public": true,
+  "published": true,
+  "open_to_contributors": false,
+  "thumbnail_type": "image",
+  "thumbnail_image": "https://example.com/course-thumb.jpg",
+  "thumbnail_video": "",
+  "authors": [
+    {
+      "user": {
+        "id": 123,
+        "user_uuid": "user_xyz789",
+        "username": "instructor",
+        "first_name": "Jane",
+        "last_name": "Smith",
+        "email": "jane@example.com",
+        "avatar_image": "https://example.com/avatar.jpg"
+      },
+      "authorship": "CREATOR",
+      "authorship_status": "ACTIVE",
+      "creation_date": "2024-01-15T10:00:00Z",
+      "update_date": "2024-01-15T10:00:00Z"
+    }
+  ],
+  "seo": {
+    "title": "Learn Python Programming - LearnHouse",
+    "description": "Master Python with our comprehensive course",
+    "keywords": "python,programming,tutorial,course",
+    "og_title": "Introduction to Python",
+    "og_description": "Learn Python programming from scratch",
+    "og_image": "https://example.com/og-image.jpg"
+  },
+  "creation_date": "2024-01-15T10:00:00Z",
+  "update_date": "2024-02-20T14:30:00Z"
+}
+```
+</ResponseExample>
+
+## Alternative Endpoints
+
+- `GET /api/v1/courses/id/{course_id}` - Get course by ID
+- `GET /api/v1/courses/{course_uuid}/meta` - Get course with chapters and activities metadata
+

@@ -1,0 +1,396 @@
+---
+title: 'Course Planning'
+description: 'AI-powered course structure generation and content creation'
+---
+
+## Overview
+
+The Course Planning API enables AI-assisted creation of complete course structures, including chapters, activities, and auto-generated content. It supports multi-language generation and iterative refinement.
+
+## Start Planning Session
+
+<CodeGroup>
+```bash POST /api/v1/ai/courseplanning/start
+curl -X POST "https://api.learnhouse.app/api/v1/ai/courseplanning/start" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "org_id": 123,
+    "prompt": "Create a comprehensive Python programming course for beginners",
+    "language": "en",
+    "attachments": [
+      {
+        "type": "youtube",
+        "name": "Intro Video",
+        "url": "https://youtube.com/watch?v=xyz"
+      }
+    ]
+  }'
+```
+</CodeGroup>
+
+Starts a new course planning session with streaming JSON response.
+
+### Request Body
+
+<ParamField body="org_id" type="integer" required>
+  Organization ID where the course will be created
+</ParamField>
+
+<ParamField body="prompt" type="string" required>
+  Description of the course you want to create
+</ParamField>
+
+<ParamField body="language" type="string" default="en">
+  Language code for content generation (e.g., `en`, `fr`, `de`, `es`)
+</ParamField>
+
+<ParamField body="attachments" type="array">
+  Optional context files or links
+  
+  <Expandable title="attachment properties">
+    <ParamField body="type" type="string" required>
+      One of: `image`, `video`, `file`, `youtube`
+    </ParamField>
+    
+    <ParamField body="name" type="string" required>
+      Display name for the attachment
+    </ParamField>
+    
+    <ParamField body="url" type="string">
+      URL for YouTube videos
+    </ParamField>
+    
+    <ParamField body="content_base64" type="string">
+      Base64-encoded file content for uploads
+    </ParamField>
+    
+    <ParamField body="mime_type" type="string">
+      MIME type for uploaded files
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+### Response (SSE Stream)
+
+Returns a structured course plan as streaming JSON:
+
+```json
+data: {"type": "chunk", "content": "{\"name\": \"Python Programming\""}
+
+data: {"type": "chunk", "content": ", \"description\": \"Learn Python from scratch\""}
+
+data: {"type": "done", "session_uuid": "session_xyz"}
+```
+
+<Note>
+The AI generates a structured JSON plan including course metadata, chapters, and activities.
+</Note>
+
+---
+
+## Iterate Planning Session
+
+<CodeGroup>
+```bash POST /api/v1/ai/courseplanning/iterate
+curl -X POST "https://api.learnhouse.app/api/v1/ai/courseplanning/iterate" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "session_uuid": "session_xyz",
+    "message": "Add a chapter about advanced data structures",
+    "current_plan": {
+      "name": "Python Programming",
+      "description": "...",
+      "chapters": [...]
+    }
+  }'
+```
+</CodeGroup>
+
+Refine the course plan with additional instructions.
+
+### Request Body
+
+<ParamField body="session_uuid" type="string" required>
+  Session UUID from the start response
+</ParamField>
+
+<ParamField body="message" type="string" required>
+  Instructions for refining the plan
+</ParamField>
+
+<ParamField body="current_plan" type="object">
+  Modified course plan to iterate on. If omitted, uses session's current plan
+</ParamField>
+
+<ParamField body="attachments" type="array">
+  Additional context files (same format as start endpoint)
+</ParamField>
+
+### Iteration Limits
+
+<Warning>
+Planning sessions are limited to **10 iterations** (`MAX_PLANNING_ITERATIONS`). Exceeding this returns a `400` error.
+</Warning>
+
+---
+
+## Finalize Course Plan
+
+<CodeGroup>
+```bash POST /api/v1/ai/courseplanning/finalize
+curl -X POST "https://api.learnhouse.app/api/v1/ai/courseplanning/finalize" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "session_uuid": "session_xyz",
+    "plan": {
+      "name": "Python Programming",
+      "description": "Complete Python course",
+      "learnings": "Variables, functions, OOP",
+      "tags": "python, programming, beginner",
+      "chapters": [
+        {
+          "name": "Introduction",
+          "description": "Getting started",
+          "activities": [
+            {
+              "name": "Hello World",
+              "description": "Your first program",
+              "suggested_blocks": ["heading1", "codeBlock"]
+            }
+          ]
+        }
+      ]
+    }
+  }'
+```
+</CodeGroup>
+
+Creates the course structure in the database from the finalized plan.
+
+### Request Body
+
+<ParamField body="session_uuid" type="string" required>
+  Session UUID
+</ParamField>
+
+<ParamField body="plan" type="object" required>
+  Final course plan to create
+  
+  <Expandable title="plan structure">
+    <ParamField body="name" type="string" required>
+      Course name
+    </ParamField>
+    
+    <ParamField body="description" type="string" required>
+      Course description
+    </ParamField>
+    
+    <ParamField body="learnings" type="string">
+      What students will learn
+    </ParamField>
+    
+    <ParamField body="tags" type="string">
+      Course tags (comma-separated)
+    </ParamField>
+    
+    <ParamField body="chapters" type="array" required>
+      Array of chapter objects (see below)
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+### Response
+
+<ResponseField name="course_uuid" type="string">
+  UUID of the created course
+</ResponseField>
+
+<ResponseField name="course_id" type="integer">
+  Database ID of the created course
+</ResponseField>
+
+<ResponseField name="chapters" type="array">
+  Array of created chapters with their activities
+  
+  <Expandable title="chapter properties">
+    <ResponseField name="chapter_uuid" type="string">
+      Chapter UUID
+    </ResponseField>
+    
+    <ResponseField name="chapter_id" type="integer">
+      Chapter database ID
+    </ResponseField>
+    
+    <ResponseField name="name" type="string">
+      Chapter name
+    </ResponseField>
+    
+    <ResponseField name="activities" type="array">
+      Array of created activity objects
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<Note>
+Courses are created as **unpublished** by default. You can publish them later via the courses API.
+</Note>
+
+---
+
+## Generate Activity Content
+
+<CodeGroup>
+```bash POST /api/v1/ai/courseplanning/generate-activity
+curl -X POST "https://api.learnhouse.app/api/v1/ai/courseplanning/generate-activity" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "session_uuid": "session_xyz",
+    "activity_uuid": "activity_abc",
+    "activity_name": "Variables and Data Types",
+    "activity_description": "Learn about Python variables",
+    "chapter_name": "Python Basics",
+    "course_name": "Python Programming",
+    "course_description": "Complete Python course",
+    "prompt": "Include interactive code examples"
+  }'
+```
+</CodeGroup>
+
+Generates ProseMirror content for a specific activity (SSE stream).
+
+### Request Body
+
+<ParamField body="session_uuid" type="string" required>
+  Session UUID
+</ParamField>
+
+<ParamField body="activity_uuid" type="string" required>
+  UUID of the activity to generate content for
+</ParamField>
+
+<ParamField body="activity_name" type="string" required>
+  Activity name
+</ParamField>
+
+<ParamField body="activity_description" type="string" required>
+  Activity description
+</ParamField>
+
+<ParamField body="chapter_name" type="string" required>
+  Parent chapter name
+</ParamField>
+
+<ParamField body="course_name" type="string" required>
+  Course name
+</ParamField>
+
+<ParamField body="course_description" type="string" required>
+  Course description
+</ParamField>
+
+<ParamField body="prompt" type="string">
+  Additional instructions for content generation
+</ParamField>
+
+### Iteration Limits
+
+<Warning>
+Each activity can be regenerated up to **6 times** (`MAX_ACTIVITY_ITERATIONS`) per session.
+</Warning>
+
+---
+
+## Save Activity Content
+
+<CodeGroup>
+```bash POST /api/v1/ai/courseplanning/save-activity-content
+curl -X POST "https://api.learnhouse.app/api/v1/ai/courseplanning/save-activity-content" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "activity_uuid": "activity_abc",
+    "content": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "heading",
+          "attrs": {"level": 1},
+          "content": [{"type": "text", "text": "Variables"}]
+        }
+      ]
+    }
+  }'
+```
+</CodeGroup>
+
+Saves AI-generated ProseMirror content to an activity.
+
+### Request Body
+
+<ParamField body="activity_uuid" type="string" required>
+  Activity UUID
+</ParamField>
+
+<ParamField body="content" type="object" required>
+  ProseMirror JSON document (must have `type: "doc"` and `content` array)
+</ParamField>
+
+### Content Validation
+
+The endpoint validates that:
+- Root object has `type: "doc"`
+- Contains a `content` array
+- All blocks have valid `type` fields
+- Structure conforms to ProseMirror schema
+
+<Warning>
+Invalid content structure returns a `400` error with validation details.
+</Warning>
+
+---
+
+## Get Session State
+
+<CodeGroup>
+```bash GET /api/v1/ai/courseplanning/session/{session_uuid}
+curl "https://api.learnhouse.app/api/v1/ai/courseplanning/session/session_xyz" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+</CodeGroup>
+
+### Response
+
+<ResponseField name="session_uuid" type="string">
+  Session identifier
+</ResponseField>
+
+<ResponseField name="planning_iteration_count" type="integer">
+  Number of planning iterations performed
+</ResponseField>
+
+<ResponseField name="max_planning_iterations" type="integer">
+  Maximum planning iterations allowed (10)
+</ResponseField>
+
+<ResponseField name="current_plan" type="object">
+  Current course plan
+</ResponseField>
+
+<ResponseField name="message_history" type="array">
+  Conversation history
+</ResponseField>
+
+<ResponseField name="course_id" type="integer">
+  Database ID if finalized, otherwise `null`
+</ResponseField>
+
+## Implementation Details
+
+- **Session Storage**: Redis with TTL
+- **AI Credits**: Each API call (start/iterate/generate) deducts 1 credit
+- **Activity Content**: Generated as ProseMirror JSON
+- **Source Code**: `apps/api/src/routers/ai/courseplanning.py:95`

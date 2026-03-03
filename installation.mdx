@@ -1,0 +1,348 @@
+---
+title: Installation
+description: Detailed installation options for LearnHouse
+---
+
+LearnHouse can be installed using several methods depending on your needs. Choose the method that best fits your use case.
+
+## Installation methods
+
+<CardGroup cols={2}>
+  <Card
+    title="CLI installation"
+    icon="terminal"
+  >
+    Recommended for most users - handles everything automatically
+  </Card>
+  <Card
+    title="Docker Compose"
+    icon="docker"
+  >
+    Manual setup for production deployments
+  </Card>
+  <Card
+    title="Development setup"
+    icon="code"
+  >
+    For contributors and developers
+  </Card>
+</CardGroup>
+
+## CLI installation (recommended)
+
+The LearnHouse CLI is the easiest way to deploy and manage your instance.
+
+### Requirements
+
+- **Node.js** >= 18
+- **Docker** with Docker Compose v2
+
+### Install and run
+
+<CodeGroup>
+
+```bash macOS / Linux
+curl -fsSL https://raw.githubusercontent.com/learnhouse/learnhouse/main/apps/cli/install.sh | bash
+```
+
+```powershell Windows
+irm https://raw.githubusercontent.com/learnhouse/learnhouse/main/apps/cli/install.ps1 | iex
+```
+
+```bash With Node.js and Docker already installed
+npx learnhouse@latest
+```
+
+</CodeGroup>
+
+Follow the interactive setup wizard to configure your instance. See the [Quickstart guide](/quickstart) for details.
+
+### Managing your instance
+
+After installation, use these commands to manage LearnHouse:
+
+<CodeGroup>
+
+```bash Start services
+npx learnhouse start
+```
+
+```bash Stop services
+npx learnhouse stop
+```
+
+```bash View logs
+npx learnhouse logs
+```
+
+```bash Show configuration
+npx learnhouse config
+```
+
+```bash Backup database
+npx learnhouse backup
+```
+
+```bash Restore from backup
+npx learnhouse backup --restore /path/to/backup.tar.gz
+```
+
+```bash Diagnose issues
+npx learnhouse doctor
+```
+
+```bash Open container shell
+npx learnhouse shell
+```
+
+```bash Manage resource limits
+npx learnhouse deployments
+```
+
+</CodeGroup>
+
+### Available CLI commands
+
+| Command | Description |
+|---------|-------------|
+| `learnhouse setup` | Interactive setup wizard - domain, database, admin account, optional features |
+| `learnhouse start` | Start all services |
+| `learnhouse stop` | Stop all services |
+| `learnhouse logs` | Stream logs from all containers (full history + follow) |
+| `learnhouse config` | Show current configuration |
+| `learnhouse backup` | Backup or restore the database |
+| `learnhouse deployments` | View deployments and set resource limits |
+| `learnhouse doctor` | Run diagnostics - checks Docker, containers, ports, DNS, disk, logs, env |
+| `learnhouse shell` | Open an interactive shell in a running container |
+| `learnhouse dev` | Start development environment |
+
+## Docker Compose installation
+
+For manual deployment, you can use Docker Compose directly.
+
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/learnhouse/learnhouse.git
+    cd learnhouse
+    ```
+  </Step>
+  
+  <Step title="Create environment file">
+    Create a `.env` file with your configuration:
+    
+    ```env
+    # Database
+    POSTGRES_USER=learnhouse
+    POSTGRES_PASSWORD=your_secure_password
+    POSTGRES_DB=learnhouse
+    
+    # LearnHouse Configuration
+    LEARNHOUSE_SQL_CONNECTION_STRING=postgresql://learnhouse:your_secure_password@db:5432/learnhouse
+    LEARNHOUSE_REDIS_CONNECTION_STRING=redis://redis:6379/0
+    LEARNHOUSE_AUTH_JWT_SECRET_KEY=generate_a_random_string_here
+    LEARNHOUSE_SITE_NAME=LearnHouse
+    LEARNHOUSE_DOMAIN=localhost
+    LEARNHOUSE_FRONTEND_DOMAIN=localhost
+    LEARNHOUSE_INITIAL_ADMIN_EMAIL=admin@example.com
+    LEARNHOUSE_INITIAL_ADMIN_PASSWORD=change_this_password
+    
+    # Port configuration
+    HTTP_PORT=80
+    ```
+    
+    <Warning>
+    Make sure to change default passwords and generate a secure JWT secret key.
+    </Warning>
+  </Step>
+  
+  <Step title="Start the services">
+    ```bash
+    docker compose up -d
+    ```
+    
+    This will start:
+    - LearnHouse application (Next.js + FastAPI)
+    - Collaboration server
+    - PostgreSQL database
+    - Redis cache
+    - Nginx reverse proxy
+  </Step>
+  
+  <Step title="Access LearnHouse">
+    Open your browser to `http://localhost` (or your configured domain) and log in with your admin credentials.
+  </Step>
+</Steps>
+
+### Docker services
+
+The Docker Compose setup includes these services:
+
+- **learnhouse-app** - Main application (Next.js frontend + FastAPI backend)
+- **learnhouse-collab** - Real-time collaboration server
+- **nginx** - Reverse proxy and web server
+- **db** - PostgreSQL 18 database
+- **redis** - Redis 8.6 for caching and sessions
+
+## Development setup
+
+For contributors and developers who want to run LearnHouse locally.
+
+### Prerequisites
+
+- **Docker & Docker Compose** - For database and Redis
+- **Bun** v1 or later - For the frontend
+- **Python** 3.12 recommended - For the backend
+- **uv** - Python package manager
+
+### Quick start
+
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/learnhouse/learnhouse.git
+    cd learnhouse
+    ```
+  </Step>
+  
+  <Step title="Configure backend environment">
+    Create `apps/api/.env`:
+    
+    ```env
+    LEARNHOUSE_SQL_CONNECTION_STRING=postgresql://learnhouse:learnhouse@localhost:5432/learnhouse
+    LEARNHOUSE_REDIS_CONNECTION_STRING=redis://localhost:6379/0
+    LEARNHOUSE_AUTH_JWT_SECRET_KEY=generate_a_random_string_here
+    LEARNHOUSE_DEVELOPMENT_MODE=true
+    LEARNHOUSE_SITE_NAME=LearnHouse
+    LEARNHOUSE_DOMAIN=localhost
+    LEARNHOUSE_ALLOWED_REGEXP=.*localhost.*
+    LEARNHOUSE_PORT=8000
+    LEARNHOUSE_INITIAL_ADMIN_EMAIL=admin@school.dev
+    LEARNHOUSE_INITIAL_ADMIN_PASSWORD=change_this_password
+    LEARNHOUSE_FRONTEND_DOMAIN=localhost:3000
+    LEARNHOUSE_IS_AI_ENABLED=false
+    ```
+  </Step>
+  
+  <Step title="Configure frontend environment">
+    Create `apps/web/.env.local`:
+    
+    ```env
+    NEXT_PUBLIC_LEARNHOUSE_BACKEND_URL=http://localhost:8000/
+    NEXT_PUBLIC_LEARNHOUSE_HTTPS=false
+    ```
+    
+    <Info>
+    Multi-org mode and domain configuration are now served automatically from the backend via `/api/v1/instance/info`.
+    </Info>
+  </Step>
+  
+  <Step title="Run the development script">
+    ```bash
+    ./dev/start.sh
+    ```
+    
+    This script will:
+    - Start PostgreSQL and Redis containers
+    - Wait for the database to be ready
+    - Offer to start both API and web servers in parallel
+  </Step>
+</Steps>
+
+### Development CLI command
+
+Alternatively, use the CLI's development mode:
+
+```bash
+npx learnhouse dev
+```
+
+This starts the database and Redis in Docker, with API and web running locally.
+
+### Common development tasks
+
+<AccordionGroup>
+  <Accordion title="Creating database migrations">
+    When you modify database models in `apps/api/src/db/`:
+    
+    ```bash
+    cd apps/api
+    uv run alembic revision --autogenerate -m "description of changes"
+    uv run alembic upgrade head
+    ```
+  </Accordion>
+  
+  <Accordion title="Running tests">
+    Backend tests:
+    ```bash
+    cd apps/api
+    uv run pytest
+    ```
+    
+    Frontend linting:
+    ```bash
+    cd apps/web
+    bun run lint
+    ```
+  </Accordion>
+  
+  <Accordion title="Managing infrastructure">
+    Manually control development infrastructure:
+    
+    ```bash
+    # Start
+    docker compose -f dev/docker-compose.yml up -d
+    
+    # Stop
+    docker compose -f dev/docker-compose.yml down
+    
+    # View logs
+    docker compose -f dev/docker-compose.yml logs -f
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Environment variables reference
+
+### Backend variables (`apps/api/.env`)
+
+| Variable | Description | Default |
+| :--- | :--- | :--- |
+| `LEARNHOUSE_SQL_CONNECTION_STRING` | PostgreSQL connection string | Required |
+| `LEARNHOUSE_REDIS_CONNECTION_STRING` | Redis connection string | Required |
+| `LEARNHOUSE_AUTH_JWT_SECRET_KEY` | Secret key for JWT authentication | Required |
+| `LEARNHOUSE_DEVELOPMENT_MODE` | Enables debug mode and Swagger UI | `false` |
+| `LEARNHOUSE_SITE_NAME` | Name of your instance | `LearnHouse` |
+| `LEARNHOUSE_DOMAIN` | Domain for cookies and CORS | `localhost` |
+| `LEARNHOUSE_PORT` | API server port | `8000` |
+| `LEARNHOUSE_INITIAL_ADMIN_EMAIL` | Default admin email | Required |
+| `LEARNHOUSE_INITIAL_ADMIN_PASSWORD` | Default admin password | Required |
+| `LEARNHOUSE_FRONTEND_DOMAIN` | Frontend domain | `localhost:3000` |
+| `LEARNHOUSE_IS_AI_ENABLED` | Enable AI features | `false` |
+| `LEARNHOUSE_GEMINI_API_KEY` | Gemini API key (if AI enabled) | - |
+
+### Frontend variables (`apps/web/.env.local`)
+
+| Variable | Description | Default |
+| :--- | :--- | :--- |
+| `NEXT_PUBLIC_LEARNHOUSE_BACKEND_URL` | Backend API URL | Required |
+| `NEXT_PUBLIC_LEARNHOUSE_HTTPS` | Use HTTPS for links | `false` |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card
+    title="Quickstart guide"
+    icon="rocket"
+    href="/quickstart"
+  >
+    Follow the quickstart to set up your first instance
+  </Card>
+  <Card
+    title="Contributing"
+    icon="code-branch"
+    href="https://github.com/learnhouse/learnhouse/blob/main/CONTRIBUTING.md"
+  >
+    Learn how to contribute to LearnHouse development
+  </Card>
+</CardGroup>

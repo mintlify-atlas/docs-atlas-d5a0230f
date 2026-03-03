@@ -1,0 +1,111 @@
+---
+title: "Get User"
+api: "GET /api/v1/users/id/{user_id}"
+description: "Get user details by ID"
+---
+
+## Authentication
+
+Requires authentication to prevent user enumeration attacks. Anonymous users cannot access this endpoint.
+
+## Security
+
+Returns a restricted view with sensitive fields excluded (`is_superadmin`, `signup_method`).
+
+## Path Parameters
+
+<ParamField path="user_id" type="integer" required>
+  User ID
+</ParamField>
+
+## Response
+
+<ResponseField name="id" type="integer">
+  User ID
+</ResponseField>
+
+<ResponseField name="user_uuid" type="string">
+  User UUID
+</ResponseField>
+
+<ResponseField name="username" type="string">
+  Username
+</ResponseField>
+
+<ResponseField name="first_name" type="string">
+  First name
+</ResponseField>
+
+<ResponseField name="last_name" type="string">
+  Last name
+</ResponseField>
+
+<ResponseField name="email" type="string">
+  Email address
+</ResponseField>
+
+<ResponseField name="avatar_image" type="string">
+  URL to avatar image
+</ResponseField>
+
+<ResponseField name="bio" type="string">
+  User biography
+</ResponseField>
+
+<ResponseField name="email_verified" type="boolean">
+  Whether email is verified
+</ResponseField>
+
+<ResponseField name="details" type="object">
+  Additional user details
+</ResponseField>
+
+<ResponseField name="profile" type="object">
+  User profile information
+</ResponseField>
+
+<RequestExample>
+```bash cURL
+curl -X GET "https://your-instance.com/api/v1/users/id/123" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+```bash By UUID
+curl -X GET "https://your-instance.com/api/v1/users/uuid/user_abc123" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+```bash By Username
+curl -X GET "https://your-instance.com/api/v1/users/username/johndoe" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+{
+  "id": 123,
+  "user_uuid": "user_abc123",
+  "username": "johndoe",
+  "first_name": "John",
+  "last_name": "Doe",
+  "email": "john@example.com",
+  "avatar_image": "https://example.com/avatar.jpg",
+  "bio": "Learning enthusiast and course creator",
+  "email_verified": true,
+  "details": {
+    "timezone": "America/New_York"
+  },
+  "profile": {
+    "website": "https://johndoe.com",
+    "linkedin": "johndoe"
+  }
+}
+```
+</ResponseExample>
+
+## Alternative Endpoints
+
+- `GET /api/v1/users/uuid/{user_uuid}` - Get user by UUID
+- `GET /api/v1/users/username/{username}` - Get user by username
+

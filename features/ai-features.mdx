@@ -1,0 +1,471 @@
+---
+title: 'AI Features'
+description: 'AI-powered content generation, magic blocks, and automated course planning'
+icon: 'wand-magic-sparkles'
+---
+
+## Overview
+
+LearnHouse AI is your copilot for content creation, helping teachers create courses faster and students learn more effectively. The platform includes multiple AI-powered features that leverage advanced language models.
+
+## AI Credit System
+
+AI features consume AI credits:
+
+<CardGroup cols={2}>
+  <Card title="Credit Allocation" icon="coins">
+    Credits are allocated per organization based on plan:
+    - **Free Plan**: Limited credits/month
+    - **Standard Plan**: Moderate credits/month
+    - **Pro Plan**: Higher credits + better models
+    - **Enterprise**: Custom credit limits
+  </Card>
+  <Card title="Credit Usage" icon="chart-pie">
+    Each AI operation costs credits:
+    - Magic Block generation: 1 credit
+    - Course planning iteration: 1 credit
+    - Activity content generation: 1 credit
+    - Iterations: 1 credit each
+  </Card>
+</CardGroup>
+
+<Info>
+Check your organization's AI credit balance in Settings → AI Configuration
+</Info>
+
+## AI Models by Plan
+
+Different plans access different AI models:
+
+### Magic Blocks & Content Generation
+
+<Tabs>
+  <Tab title="Standard/Free Plan">
+    **Model**: gemini-2.5-flash-lite
+    
+    - Faster responses
+    - Lower costs
+    - Good for simple content
+    - Suitable for most use cases
+  </Tab>
+  <Tab title="Pro/Enterprise Plan">
+    **Model**: gemini-3-flash-preview
+    
+    - Higher quality output
+    - Better context understanding
+    - Advanced reasoning
+    - Ideal for complex content
+  </Tab>
+</Tabs>
+
+### Course Planning
+
+<Tabs>
+  <Tab title="Standard/Free Plan">
+    **Model**: gemini-2.5-flash
+    
+    - Structured course outlines
+    - Chapter and activity suggestions
+    - Learning objective generation
+  </Tab>
+  <Tab title="Pro/Enterprise Plan">
+    **Model**: gemini-2.5-pro
+    
+    - Advanced course structuring
+    - Detailed learning paths
+    - Pedagogical best practices
+    - Multi-language support
+  </Tab>
+</Tabs>
+
+## AI Course Planning
+
+Generate complete course structures with AI:
+
+### Starting a Course Planning Session
+
+<Steps>
+  <Step title="Navigate to Course Creation">
+    Click "New Course" → "AI-Powered Course"
+  </Step>
+  <Step title="Describe Your Course">
+    Provide a detailed prompt:
+    
+    ```
+    Create a comprehensive course on Python programming 
+    for beginners. Include topics like variables, 
+    functions, loops, and object-oriented programming.
+    Target audience: complete beginners with no coding 
+    experience.
+    ```
+  </Step>
+  <Step title="Optional: Add Attachments">
+    Upload reference materials:
+    - Syllabus documents
+    - Curriculum guides
+    - Learning objectives
+    - Sample content
+  </Step>
+  <Step title="Generate Structure">
+    AI generates a course plan with:
+    - Course name and description
+    - Learning objectives
+    - Chapter breakdown
+    - Activity suggestions per chapter
+  </Step>
+</Steps>
+
+### Course Plan Structure
+
+The AI generates a structured plan:
+
+```json
+{
+  "name": "Python Programming for Beginners",
+  "description": "Master Python from scratch...",
+  "learnings": "Variables, Functions, OOP, Error Handling...",
+  "tags": "python,programming,beginners,coding",
+  "chapters": [
+    {
+      "name": "Introduction to Python",
+      "description": "Learn Python basics...",
+      "activities": [
+        {
+          "name": "What is Python?",
+          "description": "Overview of Python language",
+          "suggested_blocks": ["text", "code", "quiz"]
+        }
+      ]
+    }
+  ]
+}
+```
+
+### Iterating on the Plan
+
+Refine the course structure:
+
+<CardGroup cols={2}>
+  <Card title="Add Topics" icon="plus">
+    "Add a chapter on web scraping with BeautifulSoup"
+  </Card>
+  <Card title="Modify Content" icon="pen">
+    "Make the course more project-focused with 3 projects"
+  </Card>
+  <Card title="Adjust Level" icon="sliders">
+    "Increase difficulty level for intermediate learners"
+  </Card>
+  <Card title="Reorder" icon="arrows-up-down">
+    "Move the OOP chapter before the error handling chapter"
+  </Card>
+</CardGroup>
+
+<Info>
+You can iterate up to 10 times per planning session.
+</Info>
+
+### Finalizing the Course
+
+Once satisfied with the plan:
+
+<Steps>
+  <Step title="Review Plan">
+    Check all chapters and activities
+  </Step>
+  <Step title="Finalize">
+    Click "Create Course" to generate the structure
+  </Step>
+  <Step title="Course Created">
+    The system creates:
+    - Course with metadata
+    - All chapters in order
+    - Empty activities ready for content
+  </Step>
+  <Step title="Generate Content (Optional)">
+    Use AI to generate content for each activity
+  </Step>
+</Steps>
+
+## AI Activity Content Generation
+
+Generate content for individual activities:
+
+### Generating Activity Content
+
+<Steps>
+  <Step title="Select Activity">
+    Navigate to an empty activity from your AI-created course
+  </Step>
+  <Step title="Generate Content">
+    Click "Generate Content with AI"
+  </Step>
+  <Step title="Provide Context">
+    The AI uses context from:
+    - Course name and description
+    - Chapter name
+    - Activity name and description
+    - Your custom prompt (optional)
+  </Step>
+  <Step title="Review Generated Content">
+    AI generates structured content with:
+    - Headings and paragraphs
+    - Code examples
+    - Lists and explanations
+    - Suggested quizzes
+  </Step>
+  <Step title="Iterate if Needed">
+    Refine with prompts like:
+    - "Add more code examples"
+    - "Include a practical exercise"
+    - "Simplify the explanation"
+  </Step>
+</Steps>
+
+### Content Format
+
+Generated content follows ProseMirror structure:
+
+```json
+{
+  "type": "doc",
+  "content": [
+    {
+      "type": "heading",
+      "attrs": { "level": 1 },
+      "content": [{ "type": "text", "text": "Introduction to Variables" }]
+    },
+    {
+      "type": "paragraph",
+      "content": [{
+        "type": "text",
+        "text": "Variables are containers for storing data..."
+      }]
+    },
+    {
+      "type": "codeBlock",
+      "attrs": { "language": "python" },
+      "content": [{
+        "type": "text",
+        "text": "x = 5\nname = 'Alice'"
+      }]
+    }
+  ]
+}
+```
+
+<Warning>
+**Activity Content Generation Limits**
+- Maximum 5 iterations per activity
+- Content must be saved explicitly
+- Large content may take longer to generate
+</Warning>
+
+## Magic Blocks
+
+Generate specific content blocks within activities:
+
+### Using Magic Blocks
+
+<Steps>
+  <Step title="Position Cursor">
+    Place cursor where you want to insert content
+  </Step>
+  <Step title="Activate Magic Block">
+    Type `/magic` or click the Magic Block button
+  </Step>
+  <Step title="Describe Content">
+    Provide a specific prompt:
+    
+    **Examples:**
+    - "Create a comparison table of SQL vs NoSQL databases"
+    - "Generate a timeline of major JavaScript frameworks"
+    - "Create a step-by-step guide for setting up Git"
+    - "Write a quiz with 5 questions about Python loops"
+  </Step>
+  <Step title="Generate">
+    AI generates HTML content that matches your request
+  </Step>
+  <Step title="Iterate (Optional)">
+    Refine the output:
+    - "Make the table more detailed"
+    - "Add examples to each step"
+    - "Include more questions in the quiz"
+  </Step>
+</Steps>
+
+### Magic Block Context
+
+Magic Blocks understand context:
+
+<CardGroup cols={2}>
+  <Card title="Activity Context" icon="file">
+    - Current activity name
+    - Activity description
+    - Existing content in the activity
+  </Card>
+  <Card title="Iteration Context" icon="arrows-rotate">
+    - Previously generated content
+    - User's modification requests
+    - Conversation history
+  </Card>
+</CardGroup>
+
+### Magic Block Use Cases
+
+<Accordion title="Tables & Comparisons">
+  Generate comparison tables:
+  - Technology comparisons
+  - Feature matrices
+  - Pros/cons lists
+  - Specification tables
+</Accordion>
+
+<Accordion title="Step-by-Step Guides">
+  Create instructional content:
+  - Installation guides
+  - Configuration tutorials
+  - Process walkthroughs
+  - Troubleshooting steps
+</Accordion>
+
+<Accordion title="Examples & Code">
+  Generate code examples:
+  - Code snippets with explanations
+  - Before/after comparisons
+  - Common patterns
+  - Error examples
+</Accordion>
+
+<Accordion title="Quizzes">
+  Create assessment content:
+  - Multiple choice questions
+  - True/false questions
+  - Code completion exercises
+  - Concept checks
+</Accordion>
+
+### Magic Block Limitations
+
+<Warning>
+**Session Limits**
+- Maximum 5 iterations per Magic Block session
+- Session expires after 30 minutes of inactivity
+- Content must be inserted to persist
+</Warning>
+
+## RAG (Retrieval-Augmented Generation)
+
+Enhance AI responses with your own content:
+
+<Info>
+RAG features allow AI to reference course-specific documents when generating content.
+</Info>
+
+### How RAG Works
+
+1. Upload reference documents (PDFs, text files)
+2. AI indexes and understands the content
+3. When generating content, AI retrieves relevant information
+4. Generated content includes accurate, source-based information
+
+## AI Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Effective Prompts" icon="message">
+    - Be specific and detailed
+    - Provide context and examples
+    - Specify format and structure
+    - Mention target audience
+  </Card>
+  <Card title="Iterative Refinement" icon="repeat">
+    - Start with a basic prompt
+    - Review initial output
+    - Request specific improvements
+    - Build on previous iterations
+  </Card>
+  <Card title="Quality Control" icon="check">
+    - Always review AI-generated content
+    - Fact-check technical information
+    - Adjust tone and style
+    - Add your expertise
+  </Card>
+  <Card title="Credit Management" icon="wallet">
+    - Monitor credit usage
+    - Use simpler prompts when possible
+    - Batch similar content generation
+    - Plan iterations carefully
+  </Card>
+</CardGroup>
+
+### Prompt Examples
+
+<Tabs>
+  <Tab title="Course Planning">
+    **Good Prompt:**
+    ```
+    Create a 6-week course on React for developers 
+    who already know JavaScript. Include:
+    - Components and JSX
+    - State and props
+    - Hooks (useState, useEffect, custom hooks)
+    - Context API
+    - React Router
+    - Best practices and patterns
+    
+    Each week should have 3-4 activities mixing 
+    theory, code examples, and hands-on exercises.
+    ```
+  </Tab>
+  <Tab title="Activity Content">
+    **Good Prompt:**
+    ```
+    Explain useState hook in React with:
+    - What it is and why it's needed
+    - Basic syntax with code example
+    - 3 practical use cases
+    - Common mistakes to avoid
+    - A quiz with 4 questions
+    
+    Use simple language for beginners.
+    ```
+  </Tab>
+  <Tab title="Magic Block">
+    **Good Prompt:**
+    ```
+    Create a comparison table of useState vs useReducer:
+    - When to use each
+    - Syntax differences
+    - Performance considerations
+    - Code examples for both
+    - Pros and cons
+    ```
+  </Tab>
+</Tabs>
+
+## Troubleshooting
+
+<Accordion title="Out of AI Credits">
+  Solutions:
+  1. Check your organization's plan
+  2. Upgrade to a higher plan for more credits
+  3. Wait for monthly credit reset
+  4. Contact support for additional credits
+</Accordion>
+
+<Accordion title="Generated Content Not Saving">
+  Checks:
+  1. Ensure you clicked "Save" or "Insert"
+  2. Verify you have edit permissions
+  3. Check browser console for errors
+  4. Try refreshing and regenerating
+</Accordion>
+
+<Accordion title="AI Generation Stuck">
+  Troubleshooting:
+  1. Wait 30 seconds for processing
+  2. Refresh the page if stuck > 1 minute
+  3. Try a simpler prompt
+  4. Check internet connection
+  5. Verify AI service status
+</Accordion>
+

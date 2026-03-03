@@ -1,0 +1,272 @@
+---
+title: 'RAG Copilot'
+description: 'Retrieval-Augmented Generation chatbot grounded in course content'
+---
+
+## Overview
+
+The RAG (Retrieval-Augmented Generation) Copilot provides an intelligent chatbot that answers questions based on course content. It supports both course-specific and organization-wide modes.
+
+## Chat with Copilot
+
+<CodeGroup>
+```bash POST /api/v1/ai/rag/chat
+curl -X POST "https://api.learnhouse.app/api/v1/ai/rag/chat" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "message": "What are the key concepts in photosynthesis?",
+    "course_uuid": "course_abc123",
+    "mode": "course_only"
+  }'
+```
+</CodeGroup>
+
+Send a chat message and receive an AI-generated response with source references.
+
+### Request Body
+
+<ParamField body="message" type="string" required>
+  User's question or message
+</ParamField>
+
+<ParamField body="course_uuid" type="string">
+  UUID of the course to search within. If omitted, searches across all courses in the org
+</ParamField>
+
+<ParamField body="aichat_uuid" type="string">
+  Existing chat session UUID. If omitted, creates a new session
+</ParamField>
+
+<ParamField body="mode" type="string" default="course_only">
+  Chat mode: `course_only` (grounded in course content) or `general` (broader knowledge)
+</ParamField>
+
+<ParamField body="org_slug" type="string">
+  Organization slug (used for cross-course mode when `course_uuid` is omitted)
+</ParamField>
+
+### Response (SSE Stream)
+
+Returns Server-Sent Events with multiple event types:
+
+<ResponseField name="type" type="string">
+  Event type: `start`, `chunk`, `sources`, `done`, `follow_ups`, `session_title`, or `error`
+</ResponseField>
+
+### Event Types
+
+#### `start` Event
+```json
+data: {"type": "start", "aichat_uuid": "chat_xyz"}
+```
+Indicates streaming has begun.
+
+#### `chunk` Event
+```json
+data: {"type": "chunk", "content": "Photosynthesis is the process..."}
+```
+Streaming content chunk.
+
+#### `sources` Event
+```json
+data: {
+  "type": "sources",
+  "sources": [
+    {
+      "activity_uuid": "activity_123",
+      "activity_name": "Chapter 3: Photosynthesis",
+      "course_uuid": "course_abc",
+      "course_name": "Biology 101",
+      "chunk_text": "...relevant excerpt..."
+    }
+  ]
+}
+```
+Source references from course content.
+
+#### `follow_ups` Event
+```json
+data: {
+  "type": "follow_ups",
+  "follow_up_suggestions": [
+    "What role does chlorophyll play?",
+    "How does light intensity affect photosynthesis?"
+  ]
+}
+```
+AI-generated follow-up questions.
+
+#### `session_title` Event
+```json
+data: {"type": "session_title", "title": "Photosynthesis Basics"}
+```
+Auto-generated title for new sessions.
+
+#### `done` Event
+```json
+data: {"type": "done", "aichat_uuid": "chat_xyz"}
+```
+Streaming complete.
+
+<Note>
+The chat session UUID (`aichat_uuid`) should be included in subsequent messages to maintain conversation history.
+</Note>
+
+---
+
+## Manually Index Course
+
+<CodeGroup>
+```bash POST /api/v1/ai/rag/index
+curl -X POST "https://api.learnhouse.app/api/v1/ai/rag/index" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "course_uuid": "course_abc123"
+  }'
+```
+</CodeGroup>
+
+Manually trigger re-indexing of a course's content for RAG.
+
+### Request Body
+
+<ParamField body="course_uuid" type="string" required>
+  UUID of the course to index
+</ParamField>
+
+### Authorization
+
+<Warning>
+Requires admin or maintainer role on the course's organization.
+</Warning>
+
+### Response
+
+<ResponseField name="status" type="string">
+  Always `success` on completion
+</ResponseField>
+
+<ResponseField name="chunks_indexed" type="integer">
+  Number of content chunks indexed
+</ResponseField>
+
+### Example Response
+
+```json
+{
+  "status": "success",
+  "chunks_indexed": 142
+}
+```
+
+<Note>
+Indexing is automatic when courses are created/updated. Manual indexing is only needed for troubleshooting or forcing re-indexing.
+</Note>
+
+---
+
+## Session Management
+
+### List Chat Sessions
+
+<CodeGroup>
+```bash GET /api/v1/ai/rag/sessions
+curl "https://api.learnhouse.app/api/v1/ai/rag/sessions" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+</CodeGroup>
+
+Retrieve all chat sessions for the current user.
+
+#### Response
+
+<ResponseField name="sessions" type="array">
+  Array of session objects with metadata
+</ResponseField>
+
+### Get Session Messages
+
+<CodeGroup>
+```bash GET /api/v1/ai/rag/sessions/{aichat_uuid}/messages
+curl "https://api.learnhouse.app/api/v1/ai/rag/sessions/chat_xyz/messages" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+</CodeGroup>
+
+Load message history for a specific session.
+
+#### Response
+
+<ResponseField name="messages" type="array">
+  Array of message objects with role, content, and sources
+</ResponseField>
+
+### Delete Session
+
+<CodeGroup>
+```bash DELETE /api/v1/ai/rag/sessions/{aichat_uuid}
+curl -X DELETE "https://api.learnhouse.app/api/v1/ai/rag/sessions/chat_xyz" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+</CodeGroup>
+
+Delete a chat session.
+
+#### Response
+
+```json
+{"status": "deleted"}
+```
+
+### Update Session Metadata
+
+<CodeGroup>
+```bash PATCH /api/v1/ai/rag/sessions/{aichat_uuid}
+curl -X PATCH "https://api.learnhouse.app/api/v1/ai/rag/sessions/chat_xyz" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "My Photosynthesis Notes",
+    "favorite": true
+  }'
+```
+</CodeGroup>
+
+Update session title and/or favorite status.
+
+#### Request Body
+
+<ParamField body="title" type="string">
+  New session title
+</ParamField>
+
+<ParamField body="favorite" type="boolean">
+  Mark session as favorite
+</ParamField>
+
+## Feature Availability
+
+RAG Copilot can be disabled at the organization level via organization config:
+
+```json
+{
+  "features": {
+    "ai": {
+      "enabled": true,
+      "copilot_enabled": true
+    }
+  }
+}
+```
+
+If disabled, chat requests return a `403` error.
+
+## Implementation Details
+
+- **Embedding Model**: Content is chunked and embedded for semantic search
+- **Session Storage**: Chat history stored in Redis
+- **AI Model**: Uses `gemini-2.5-flash` for all plans
+- **Credits**: Each chat message deducts 1 AI credit
+- **Source Code**: `apps/api/src/routers/ai/rag.py:127`

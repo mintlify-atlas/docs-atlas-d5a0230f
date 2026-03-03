@@ -1,0 +1,342 @@
+---
+title: Architecture
+description: System architecture, tech stack, and component overview of LearnHouse
+---
+
+LearnHouse is built with a modern, scalable architecture using industry-standard technologies and best practices.
+
+## System Overview
+
+LearnHouse follows a **microservices architecture** with three main components:
+
+```mermaid
+graph TB
+    Client[Web Browser]
+    Web[Next.js Frontend<br/>Port 3000]
+    API[FastAPI Backend<br/>Port 8000]
+    Collab[Collaboration Server<br/>WebSocket]
+    DB[(PostgreSQL<br/>with pgvector)]
+    Cache[(Redis)]
+    Storage[File Storage<br/>S3 / Local]
+    
+    Client --> Web
+    Web --> API
+    Web --> Collab
+    API --> DB
+    API --> Cache
+    API --> Storage
+    Collab --> Cache
+    
+    style Web fill:#61dafb
+    style API fill:#009688
+    style Collab fill:#ff9800
+    style DB fill:#336791
+    style Cache fill:#dc382d
+```
+
+## Tech Stack
+
+### Frontend (apps/web)
+
+<CardGroup cols={2}>
+  <Card title="Next.js 16" icon="react">
+    React framework with App Router for server and client components
+  </Card>
+  <Card title="React 19" icon="react">
+    Latest React with concurrent features
+  </Card>
+  <Card title="TailwindCSS 4" icon="paintbrush">
+    Utility-first CSS framework for styling
+  </Card>
+  <Card title="Radix UI" icon="square-check">
+    Accessible, unstyled UI components
+  </Card>
+</CardGroup>
+
+**Key Frontend Libraries:**
+
+- **Tiptap** - Rich text editor framework built on ProseMirror
+- **CodeMirror** - Code editor with syntax highlighting
+- **SWR** - Data fetching and caching
+- **Formik & Yup** - Form handling and validation
+- **i18next** - Internationalization
+- **Recharts** - Data visualization
+- **Sentry** - Error tracking and monitoring
+
+### Backend (apps/api)
+
+<CardGroup cols={2}>
+  <Card title="FastAPI" icon="bolt">
+    High-performance async Python web framework
+  </Card>
+  <Card title="Python 3.14" icon="python">
+    Modern Python with type hints
+  </Card>
+  <Card title="SQLModel" icon="database">
+    SQL database ORM built on SQLAlchemy and Pydantic
+  </Card>
+  <Card title="Alembic" icon="code-branch">
+    Database migration tool
+  </Card>
+</CardGroup>
+
+**Key Backend Libraries:**
+
+- **Pydantic** - Data validation using Python type hints
+- **PyJWT** - JSON Web Token authentication
+- **pwdlib** - Password hashing with Argon2
+- **Redis-py** - Redis client for caching and sessions
+- **boto3** - AWS S3 integration for file storage
+- **Stripe** - Payment processing
+- **WorkOS** - Enterprise SSO and directory sync
+- **Google GenAI** - AI-powered features
+- **llama-index** - RAG and AI indexing
+- **pgvector** - Vector similarity search in PostgreSQL
+- **Sentry** - Error tracking and performance monitoring
+
+### Collaboration Server (apps/collab)
+
+<CardGroup cols={2}>
+  <Card title="Hocuspocus" icon="users">
+    WebSocket server for real-time collaboration
+  </Card>
+  <Card title="Yjs" icon="code-branch">
+    CRDT framework for conflict-free collaborative editing
+  </Card>
+  <Card title="Redis" icon="database">
+    Pub/sub for multi-instance synchronization
+  </Card>
+  <Card title="JWT" icon="lock">
+    Token-based authentication
+  </Card>
+</CardGroup>
+
+### Data Layer
+
+<CardGroup cols={2}>
+  <Card title="PostgreSQL 16" icon="database">
+    Primary database with pgvector extension for vector search
+  </Card>
+  <Card title="Redis 8" icon="server">
+    In-memory cache, session storage, and real-time features
+  </Card>
+</CardGroup>
+
+## Component Architecture
+
+### Backend Structure
+
+The FastAPI backend follows a clean, modular architecture:
+
+```
+apps/api/
+├── src/
+│   ├── core/               # Core application logic
+│   │   ├── events/         # Startup/shutdown events
+│   │   └── middleware/     # Custom middleware
+│   ├── db/                 # Database models
+│   │   ├── communities/    # Community features
+│   │   └── *.py           # Individual table models
+│   ├── routers/           # API route handlers
+│   ├── security/          # Authentication & authorization
+│   ├── services/          # Business logic
+│   └── tests/             # Test suites
+├── migrations/            # Alembic database migrations
+├── config/               # Configuration management
+├── app.py               # Application entry point
+└── pyproject.toml       # Python dependencies
+```
+
+**Key Backend Patterns:**
+
+<Steps>
+  <Step title="Router Layer">
+    FastAPI routers handle HTTP requests and validation
+  </Step>
+  <Step title="Service Layer">
+    Business logic separated from route handlers
+  </Step>
+  <Step title="Data Layer">
+    SQLModel models define database schema and relationships
+  </Step>
+  <Step title="Security Layer">
+    RBAC (Role-Based Access Control) with JWT authentication
+  </Step>
+</Steps>
+
+### Frontend Structure
+
+The Next.js frontend uses the App Router with a feature-based organization:
+
+```
+apps/web/
+├── app/                   # Next.js App Router pages
+│   ├── admin/            # Admin dashboard
+│   ├── api/              # API routes
+│   ├── auth/             # Authentication pages
+│   ├── editor/           # Content editor
+│   ├── orgs/             # Organization pages
+│   └── layout.tsx        # Root layout
+├── components/           # Reusable React components
+├── services/            # API client services
+├── lib/                # Shared utilities
+├── hooks/              # Custom React hooks
+├── locales/            # i18n translations
+└── public/             # Static assets
+```
+
+**Key Frontend Patterns:**
+
+- **Server Components** - Default for better performance
+- **Client Components** - For interactive features
+- **API Routes** - Proxy requests to backend
+- **SWR Hooks** - Client-side data fetching with caching
+- **Form Handling** - Formik for complex forms
+
+## Data Flow
+
+### Authentication Flow
+
+<Steps>
+  <Step title="User Login">
+    User submits credentials to `/api/v1/auth/login`
+  </Step>
+  <Step title="JWT Generation">
+    Backend validates credentials and generates JWT with user claims
+  </Step>
+  <Step title="Token Storage">
+    Frontend stores JWT in HTTP-only cookie
+  </Step>
+  <Step title="Authenticated Requests">
+    Subsequent requests include JWT in Authorization header
+  </Step>
+  <Step title="Token Validation">
+    Backend middleware validates JWT and injects user context
+  </Step>
+</Steps>
+
+### Content Editing Flow
+
+<Steps>
+  <Step title="Editor Initialization">
+    Tiptap editor connects to Hocuspocus collaboration server
+  </Step>
+  <Step title="Real-time Sync">
+    Changes are synced via Yjs CRDT across all connected clients
+  </Step>
+  <Step title="Persistence">
+    Collaboration server persists changes to PostgreSQL
+  </Step>
+  <Step title="Conflict Resolution">
+    Yjs automatically resolves conflicts without data loss
+  </Step>
+</Steps>
+
+## Security Architecture
+
+### Authentication & Authorization
+
+<CardGroup cols={2}>
+  <Card title="JWT Tokens" icon="key">
+    Stateless authentication with signed tokens
+  </Card>
+  <Card title="RBAC" icon="shield">
+    Role-based access control for granular permissions
+  </Card>
+  <Card title="CORS" icon="globe">
+    Configured CORS for secure cross-origin requests
+  </Card>
+  <Card title="CSRF Protection" icon="lock">
+    Built-in CSRF protection for state-changing operations
+  </Card>
+</CardGroup>
+
+### Data Protection
+
+- **Password Hashing** - Argon2 algorithm for secure password storage
+- **SQL Injection Protection** - Parameterized queries via SQLModel
+- **XSS Prevention** - React's built-in XSS protection + content sanitization
+- **Rate Limiting** - API rate limiting to prevent abuse
+
+## Scalability Features
+
+<AccordionGroup>
+  <Accordion title="Horizontal Scaling">
+    - Stateless API design allows multiple backend instances
+    - Redis for shared session storage
+    - Load balancer compatible
+  </Accordion>
+
+  <Accordion title="Caching Strategy">
+    - Redis for frequently accessed data
+    - SWR for client-side caching
+    - CDN for static assets
+  </Accordion>
+
+  <Accordion title="Database Optimization">
+    - Connection pooling
+    - Indexed queries
+    - pgvector for efficient vector search
+  </Accordion>
+
+  <Accordion title="Asset Delivery">
+    - S3 or local file storage
+    - Streaming support for large files
+    - Image optimization
+  </Accordion>
+</AccordionGroup>
+
+## Development vs Production
+
+| Feature | Development | Production |
+|---------|------------|------------|
+| API Docs | Enabled (`/docs`) | Disabled |
+| Hot Reload | Enabled | Disabled |
+| Debug Mode | Enabled | Disabled |
+| CORS | Permissive | Strict |
+| HTTPS | Optional | Required |
+| Monitoring | Console logs | Sentry + Logfire |
+
+## Infrastructure Requirements
+
+### Minimum Requirements
+
+- **CPU**: 2 cores
+- **RAM**: 4GB
+- **Storage**: 20GB
+- **Database**: PostgreSQL 14+ with pgvector extension
+- **Cache**: Redis 6+
+
+### Recommended Production
+
+- **CPU**: 4+ cores
+- **RAM**: 8GB+
+- **Storage**: 100GB+ (depending on content)
+- **Database**: Managed PostgreSQL with automated backups
+- **Cache**: Managed Redis cluster
+- **File Storage**: S3-compatible object storage
+
+## Monitoring & Observability
+
+<CardGroup cols={3}>
+  <Card title="Sentry" icon="bug">
+    Error tracking and performance monitoring
+  </Card>
+  <Card title="Logfire" icon="chart-line">
+    Application logs and traces
+  </Card>
+  <Card title="Health Checks" icon="heart-pulse">
+    Database and Redis health endpoints
+  </Card>
+</CardGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Setup" icon="rocket" href="/development/setup">
+    Set up your development environment
+  </Card>
+  <Card title="Testing" icon="flask" href="/development/testing">
+    Learn about the testing infrastructure
+  </Card>
+</CardGroup>

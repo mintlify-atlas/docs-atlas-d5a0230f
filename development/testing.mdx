@@ -1,0 +1,471 @@
+---
+title: Testing
+description: Running tests and ensuring code quality in LearnHouse
+---
+
+LearnHouse uses comprehensive testing to ensure code quality, security, and reliability. This guide covers running tests for both backend and frontend.
+
+## Backend Testing
+
+The backend uses **pytest** for testing with comprehensive test coverage for security, RBAC, and core functionality.
+
+### Running Backend Tests
+
+<Tabs>
+  <Tab title="All Tests">
+    Run the entire test suite:
+    
+    ```bash
+    cd apps/api
+    uv run pytest
+    ```
+    
+    With verbose output:
+    ```bash
+    uv run pytest -v
+    ```
+  </Tab>
+  
+  <Tab title="With Coverage">
+    Run tests with code coverage reporting:
+    
+    ```bash
+    cd apps/api
+    uv run pytest --cov=src --cov-report=html
+    ```
+    
+    This generates an HTML coverage report in `htmlcov/index.html`.
+    
+    View coverage report:
+    ```bash
+    open htmlcov/index.html  # macOS
+    xdg-open htmlcov/index.html  # Linux
+    ```
+  </Tab>
+  
+  <Tab title="Specific Tests">
+    Run specific test files or directories:
+    
+    ```bash
+    # Run security tests only
+    uv run pytest src/tests/security/ -v
+    
+    # Run a specific test file
+    uv run pytest src/tests/security/test_auth.py -v
+    
+    # Run a specific test function
+    uv run pytest src/tests/security/test_auth.py::TestAuth::test_jwt_creation -v
+    ```
+  </Tab>
+</Tabs>
+
+### Backend Test Configuration
+
+Test configuration is defined in `pyproject.toml`:
+
+```toml
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "asyncio: mark test as async",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::UserWarning",
+]
+```
+
+<Note>
+  Async tests are automatically detected and run using pytest-asyncio.
+</Note>
+
+### Backend Test Structure
+
+Tests are organized by feature and concern:
+
+```
+apps/api/src/tests/
+├── setup/              # Setup and role tests
+│   └── test_roles.py
+└── security/          # Security and authentication tests
+    ├── test_security.py         # Password hashing, JWT
+    ├── test_auth.py            # Authentication flow
+    ├── test_rbac.py            # Role-based access control
+    ├── test_rbac_utils.py      # RBAC utility functions
+    ├── test_features_utils.py  # Feature usage tracking
+    ├── test_csrf.py            # CSRF protection
+    ├── test_content_access.py  # Content access control
+    ├── test_resource_access.py # Resource permissions
+    ├── test_api_token_access.py # API token security
+    ├── test_analytics_security.py # Analytics security
+    ├── test_scorm_security.py   # SCORM security
+    └── test_security_all.py     # Comprehensive test suite
+```
+
+### Security Tests
+
+The security test suite is particularly comprehensive:
+
+<Tabs>
+  <Tab title="Core Security">
+    **test_security.py** - Core security functions
+    
+    ```bash
+    uv run pytest src/tests/security/test_security.py -v
+    ```
+    
+    Tests:
+    - Password hashing with Argon2
+    - Password verification
+    - JWT constants validation
+    - Edge cases (special characters, unicode, long passwords)
+  </Tab>
+  
+  <Tab title="Authentication">
+    **test_auth.py** - JWT authentication
+    
+    ```bash
+    uv run pytest src/tests/security/test_auth.py -v
+    ```
+    
+    Tests:
+    - JWT token creation and validation
+    - User authentication flow
+    - Anonymous user handling
+    - Token expiry validation
+    - Invalid token error handling
+  </Tab>
+  
+  <Tab title="RBAC">
+    **test_rbac.py** - Role-based access control
+    
+    ```bash
+    uv run pytest src/tests/security/test_rbac.py -v
+    ```
+    
+    Tests:
+    - Public element authorization
+    - User author verification
+    - Role-based permissions
+    - Organization admin status
+    - Anonymous user restrictions
+  </Tab>
+  
+  <Tab title="Feature Usage">
+    **test_features_utils.py** - Feature limits and tracking
+    
+    ```bash
+    uv run pytest src/tests/security/test_features_utils.py -v
+    ```
+    
+    Tests:
+    - Feature limit checking
+    - Usage tracking (increase/decrease)
+    - Redis integration
+    - Unlimited feature handling
+    - Error handling for missing configs
+  </Tab>
+</Tabs>
+
+### Running Comprehensive Security Tests
+
+Run all security tests with a single command:
+
+```bash
+cd apps/api
+uv run pytest src/tests/security/ -v
+```
+
+With coverage:
+```bash
+uv run pytest src/tests/security/ --cov=src.security --cov-report=html
+```
+
+### Test Dependencies
+
+The backend tests use:
+
+- **pytest** - Testing framework
+- **pytest-asyncio** - Async test support
+- **pytest-cov** - Code coverage reporting
+- **unittest.mock** - Mocking and patching
+- **fastapi** - HTTP exception testing
+- **sqlmodel** - Database session mocking
+
+### Mock Strategy
+
+Tests use comprehensive mocking to isolate functionality:
+
+<CardGroup cols={2}>
+  <Card title="Database Sessions" icon="database">
+    Mocked to avoid actual database connections
+  </Card>
+  <Card title="Redis Connections" icon="server">
+    Mocked to avoid actual Redis dependencies
+  </Card>
+  <Card title="External Services" icon="cloud">
+    Mocked to test error conditions
+  </Card>
+  <Card title="Configuration" icon="gear">
+    Mocked to test different scenarios
+  </Card>
+</CardGroup>
+
+## Frontend Testing
+
+The frontend uses **ESLint** for code quality and linting.
+
+### Running Frontend Tests
+
+<Tabs>
+  <Tab title="Linting">
+    Check for code quality issues:
+    
+    ```bash
+    cd apps/web
+    bun run lint
+    ```
+    
+    This checks:
+    - TypeScript type errors
+    - ESLint rule violations
+    - Unused imports
+    - Code formatting issues
+  </Tab>
+  
+  <Tab title="Auto-fix">
+    Automatically fix linting issues:
+    
+    ```bash
+    cd apps/web
+    bun run lint:fix
+    ```
+    
+    This will:
+    - Remove unused imports
+    - Fix auto-fixable ESLint issues
+    - Format code according to rules
+  </Tab>
+  
+  <Tab title="Type Checking">
+    Run TypeScript type checking:
+    
+    ```bash
+    cd apps/web
+    npx tsc --noEmit
+    ```
+  </Tab>
+</Tabs>
+
+### Frontend Test Configuration
+
+ESLint configuration in `eslint.config.mjs`:
+
+```javascript
+import next from 'eslint-config-next';
+import unusedImports from 'eslint-plugin-unused-imports';
+
+export default [
+  ...next,
+  {
+    plugins: {
+      'unused-imports': unusedImports,
+    },
+    rules: {
+      'unused-imports/no-unused-imports': 'error',
+    },
+  },
+];
+```
+
+## Continuous Integration
+
+Tests run automatically on:
+
+- **Pull Requests** - All tests must pass before merging
+- **Commits to main** - Ensures main branch stays stable
+- **Scheduled runs** - Regular test runs to catch issues
+
+### Pre-commit Checks
+
+Before committing, run:
+
+<CodeGroup>
+```bash Backend
+cd apps/api
+uv run ruff check src/
+uv run pytest
+```
+
+```bash Frontend  
+cd apps/web
+bun run lint
+```
+</CodeGroup>
+
+## Writing Tests
+
+### Backend Test Example
+
+Example async test with pytest:
+
+```python
+import pytest
+from src.security.auth import create_access_token, verify_token
+
+class TestAuthentication:
+    """Test cases for authentication"""
+    
+    @pytest.mark.asyncio
+    async def test_create_and_verify_token(self):
+        """Test JWT creation and verification"""
+        user_id = "test-user-123"
+        
+        # Create token
+        token = create_access_token(user_id)
+        assert token is not None
+        
+        # Verify token
+        payload = await verify_token(token)
+        assert payload["sub"] == user_id
+    
+    @pytest.mark.asyncio
+    async def test_expired_token(self):
+        """Test expired token handling"""
+        # Test implementation
+        pass
+```
+
+### Test Best Practices
+
+<AccordionGroup>
+  <Accordion title="Write descriptive test names">
+    Test names should clearly describe what they test:
+    
+    ```python
+    # Good
+    def test_password_hashing_with_special_characters()
+    
+    # Bad
+    def test_password()
+    ```
+  </Accordion>
+  
+  <Accordion title="Use arrange-act-assert pattern">
+    Structure tests clearly:
+    
+    ```python
+    def test_feature():
+        # Arrange - Set up test data
+        user = create_test_user()
+        
+        # Act - Perform the action
+        result = authenticate_user(user)
+        
+        # Assert - Verify the result
+        assert result.is_authenticated is True
+    ```
+  </Accordion>
+  
+  <Accordion title="Test edge cases">
+    Don't just test the happy path:
+    
+    - Empty values
+    - Null/None values
+    - Invalid input
+    - Boundary conditions
+    - Error scenarios
+  </Accordion>
+  
+  <Accordion title="Keep tests isolated">
+    Each test should be independent:
+    
+    - Don't rely on test execution order
+    - Clean up after tests
+    - Use mocks for external dependencies
+  </Accordion>
+</AccordionGroup>
+
+## Test Coverage Goals
+
+Aim for these coverage targets:
+
+| Component | Target Coverage |
+|-----------|----------------|
+| Security module | 95%+ |
+| API routes | 80%+ |
+| Services | 85%+ |
+| Database models | 70%+ |
+| Utilities | 90%+ |
+
+<Note>
+  Coverage is a metric, not a goal. Focus on testing critical paths and edge cases rather than achieving 100% coverage.
+</Note>
+
+## Debugging Tests
+
+### Debug Mode
+
+Run tests with debugging output:
+
+```bash
+# Show print statements
+uv run pytest -s
+
+# Show full error traces
+uv run pytest -vv
+
+# Stop on first failure
+uv run pytest -x
+
+# Drop into debugger on failure
+uv run pytest --pdb
+```
+
+### Common Issues
+
+<AccordionGroup>
+  <Accordion title="Async test not running">
+    Ensure the test is marked with `@pytest.mark.asyncio`:
+    
+    ```python
+    @pytest.mark.asyncio
+    async def test_async_function():
+        result = await some_async_function()
+        assert result is not None
+    ```
+  </Accordion>
+  
+  <Accordion title="Database connection errors">
+    Tests should use mocked database sessions:
+    
+    ```python
+    from unittest.mock import Mock
+    
+    def test_with_db():
+        mock_session = Mock()
+        # Use mock_session instead of real database
+    ```
+  </Accordion>
+  
+  <Accordion title="Import errors">
+    Ensure you're running tests from the correct directory:
+    
+    ```bash
+    cd apps/api  # Must be in api directory
+    uv run pytest
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Contributing" icon="code-pull-request" href="/development/contributing">
+    Learn how to contribute your changes
+  </Card>
+  <Card title="Architecture" icon="sitemap" href="/development/architecture">
+    Understand the system architecture
+  </Card>
+</CardGroup>

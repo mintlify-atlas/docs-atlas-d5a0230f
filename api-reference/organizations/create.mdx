@@ -1,0 +1,198 @@
+---
+title: "Create Organization"
+api: "POST /api/v1/orgs"
+description: "Create a new organization"
+---
+
+## Authentication
+
+Requires authentication. API tokens cannot access organization endpoints.
+
+## Request Body
+
+<ParamField body="name" type="string" required>
+  Name of the organization
+</ParamField>
+
+<ParamField body="slug" type="string" required>
+  URL-friendly identifier for the organization. Must be unique.
+</ParamField>
+
+<ParamField body="email" type="string" required>
+  Contact email for the organization
+</ParamField>
+
+<ParamField body="description" type="string">
+  Brief description of the organization
+</ParamField>
+
+<ParamField body="about" type="string">
+  Detailed information about the organization
+</ParamField>
+
+<ParamField body="socials" type="object">
+  Social media links for the organization
+  
+  ```json
+  {
+    "twitter": "@username",
+    "linkedin": "company-name",
+    "github": "organization"
+  }
+  ```
+</ParamField>
+
+<ParamField body="links" type="object">
+  Additional links associated with the organization
+</ParamField>
+
+<ParamField body="scripts" type="object">
+  Custom scripts configuration
+</ParamField>
+
+<ParamField body="logo_image" type="string">
+  URL to the organization's logo image
+</ParamField>
+
+<ParamField body="thumbnail_image" type="string">
+  URL to the organization's thumbnail image
+</ParamField>
+
+<ParamField body="previews" type="object">
+  Preview configurations
+</ParamField>
+
+<ParamField body="explore" type="boolean" default="false">
+  Whether the organization should be visible in explore section
+</ParamField>
+
+<ParamField body="label" type="string">
+  Display label for the organization
+</ParamField>
+
+## Response
+
+<ResponseField name="id" type="integer">
+  Unique identifier for the created organization
+</ResponseField>
+
+<ResponseField name="org_uuid" type="string">
+  UUID of the organization
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  Organization name
+</ResponseField>
+
+<ResponseField name="description" type="string">
+  Organization description
+</ResponseField>
+
+<ResponseField name="about" type="string">
+  Detailed information about the organization
+</ResponseField>
+
+<ResponseField name="slug" type="string">
+  URL-friendly identifier
+</ResponseField>
+
+<ResponseField name="email" type="string">
+  Contact email
+</ResponseField>
+
+<ResponseField name="logo_image" type="string">
+  URL to logo image
+</ResponseField>
+
+<ResponseField name="thumbnail_image" type="string">
+  URL to thumbnail image
+</ResponseField>
+
+<ResponseField name="explore" type="boolean">
+  Visibility in explore section
+</ResponseField>
+
+<ResponseField name="label" type="string">
+  Display label
+</ResponseField>
+
+<ResponseField name="socials" type="object">
+  Social media links
+</ResponseField>
+
+<ResponseField name="links" type="object">
+  Additional links
+</ResponseField>
+
+<ResponseField name="scripts" type="object">
+  Custom scripts
+</ResponseField>
+
+<ResponseField name="previews" type="object">
+  Preview configurations
+</ResponseField>
+
+<ResponseField name="config" type="object">
+  Organization configuration settings
+</ResponseField>
+
+<ResponseField name="creation_date" type="string">
+  ISO timestamp of creation
+</ResponseField>
+
+<ResponseField name="update_date" type="string">
+  ISO timestamp of last update
+</ResponseField>
+
+<RequestExample>
+```bash cURL
+curl -X POST "https://your-instance.com/api/v1/orgs" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "LearnHouse Academy",
+    "slug": "learnhouse-academy",
+    "email": "contact@learnhouse.academy",
+    "description": "Professional learning platform",
+    "about": "We provide high-quality courses for professionals",
+    "explore": true,
+    "socials": {
+      "twitter": "@learnhouse",
+      "linkedin": "learnhouse"
+    }
+  }'
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+{
+  "id": 1,
+  "org_uuid": "org_abc123",
+  "name": "LearnHouse Academy",
+  "description": "Professional learning platform",
+  "about": "We provide high-quality courses for professionals",
+  "slug": "learnhouse-academy",
+  "email": "contact@learnhouse.academy",
+  "logo_image": null,
+  "thumbnail_image": null,
+  "explore": true,
+  "label": null,
+  "socials": {
+    "twitter": "@learnhouse",
+    "linkedin": "learnhouse"
+  },
+  "links": {},
+  "scripts": {},
+  "previews": {},
+  "config": {
+    "ai_enabled": false,
+    "courses_enabled": true,
+    "communities_enabled": false
+  },
+  "creation_date": "2024-03-03T10:00:00Z",
+  "update_date": "2024-03-03T10:00:00Z"
+}
+```
+</ResponseExample>
+

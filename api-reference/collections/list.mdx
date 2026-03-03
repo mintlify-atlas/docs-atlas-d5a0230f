@@ -1,0 +1,90 @@
+---
+title: List Collections
+api: GET /api/v1/collections/org/{org_id}/page/{page}/limit/{limit}
+---
+
+Retrieve a paginated list of collections for a specific organization.
+
+## Path Parameters
+
+<ParamField path="org_id" type="string" required>
+  The unique identifier of the organization
+</ParamField>
+
+<ParamField path="page" type="integer" required>
+  Page number for pagination (starts at 1)
+</ParamField>
+
+<ParamField path="limit" type="integer" required>
+  Number of collections to return per page
+</ParamField>
+
+## Response
+
+Returns an array of collection objects.
+
+<ResponseField name="id" type="integer">
+  Unique identifier for the collection
+</ResponseField>
+
+<ResponseField name="collection_uuid" type="string">
+  UUID of the collection
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  Name of the collection
+</ResponseField>
+
+<ResponseField name="description" type="string">
+  Description of the collection
+</ResponseField>
+
+<ResponseField name="public" type="boolean">
+  Whether the collection is publicly accessible
+</ResponseField>
+
+<ResponseField name="courses" type="array">
+  List of course IDs included in this collection
+</ResponseField>
+
+<ResponseField name="creation_date" type="string">
+  ISO 8601 timestamp of when the collection was created
+</ResponseField>
+
+<ResponseField name="update_date" type="string">
+  ISO 8601 timestamp of when the collection was last updated
+</ResponseField>
+
+## Example Request
+
+```bash
+curl -X GET "https://api.learnhouse.app/api/v1/collections/org/123/page/1/limit/10" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+## Example Response
+
+```json
+[
+  {
+    "id": 1,
+    "collection_uuid": "550e8400-e29b-41d4-a716-446655440000",
+    "name": "Introduction to Programming",
+    "description": "Essential programming courses for beginners",
+    "public": true,
+    "courses": [101, 102, 103],
+    "creation_date": "2024-01-15T10:30:00Z",
+    "update_date": "2024-02-20T14:45:00Z"
+  },
+  {
+    "id": 2,
+    "collection_uuid": "660e8400-e29b-41d4-a716-446655440001",
+    "name": "Advanced Web Development",
+    "description": "Advanced courses for experienced developers",
+    "public": true,
+    "courses": [201, 202, 203, 204],
+    "creation_date": "2024-02-01T09:15:00Z",
+    "update_date": "2024-03-10T16:20:00Z"
+  }
+]
+```

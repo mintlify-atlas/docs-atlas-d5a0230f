@@ -1,0 +1,212 @@
+---
+title: "Create Activity"
+api: "POST /api/v1/activities"
+description: "Create a new activity in a chapter"
+---
+
+## Authentication
+
+Requires authentication and appropriate permissions for the course.
+
+## Request Body
+
+<ParamField body="name" type="string" required>
+  Activity name
+</ParamField>
+
+<ParamField body="chapter_id" type="integer" required>
+  Chapter ID where the activity will be created
+</ParamField>
+
+<ParamField body="activity_type" type="string" default="TYPE_CUSTOM">
+  Activity type:
+  - `TYPE_VIDEO` - Video content
+  - `TYPE_DOCUMENT` - Document/PDF content
+  - `TYPE_DYNAMIC` - Dynamic/interactive page
+  - `TYPE_ASSIGNMENT` - Assignment or exercise
+  - `TYPE_CUSTOM` - Custom activity type
+  - `TYPE_SCORM` - SCORM package
+</ParamField>
+
+<ParamField body="activity_sub_type" type="string" default="SUBTYPE_CUSTOM">
+  Activity subtype:
+  - `SUBTYPE_VIDEO_YOUTUBE` - YouTube video
+  - `SUBTYPE_VIDEO_HOSTED` - Hosted video
+  - `SUBTYPE_DOCUMENT_PDF` - PDF document
+  - `SUBTYPE_DOCUMENT_DOC` - Document file
+  - `SUBTYPE_DYNAMIC_PAGE` - Dynamic page
+  - `SUBTYPE_ASSIGNMENT_ANY` - Any assignment type
+  - `SUBTYPE_CUSTOM` - Custom subtype
+  - `SUBTYPE_SCORM_12` - SCORM 1.2
+  - `SUBTYPE_SCORM_2004` - SCORM 2004
+</ParamField>
+
+<ParamField body="content" type="object" default="{}">
+  Activity content (structure varies by activity type)
+</ParamField>
+
+<ParamField body="details" type="object" default="{}">
+  Additional activity details and metadata
+</ParamField>
+
+<ParamField body="published" type="boolean" default="false">
+  Whether the activity should be published immediately
+</ParamField>
+
+## Response
+
+<ResponseField name="id" type="integer">
+  Activity ID
+</ResponseField>
+
+<ResponseField name="activity_uuid" type="string">
+  Activity UUID
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  Activity name
+</ResponseField>
+
+<ResponseField name="activity_type" type="string">
+  Activity type
+</ResponseField>
+
+<ResponseField name="activity_sub_type" type="string">
+  Activity subtype
+</ResponseField>
+
+<ResponseField name="content" type="object">
+  Activity content
+</ResponseField>
+
+<ResponseField name="details" type="object">
+  Activity details
+</ResponseField>
+
+<ResponseField name="published" type="boolean">
+  Publication status
+</ResponseField>
+
+<ResponseField name="org_id" type="integer">
+  Organization ID
+</ResponseField>
+
+<ResponseField name="course_id" type="integer">
+  Course ID
+</ResponseField>
+
+<ResponseField name="current_version" type="integer">
+  Version number (starts at 1)
+</ResponseField>
+
+<ResponseField name="last_modified_by_id" type="integer">
+  ID of creator
+</ResponseField>
+
+<ResponseField name="last_modified_by_username" type="string">
+  Username of creator
+</ResponseField>
+
+<ResponseField name="creation_date" type="string">
+  ISO timestamp of creation
+</ResponseField>
+
+<ResponseField name="update_date" type="string">
+  ISO timestamp of last update
+</ResponseField>
+
+<RequestExample>
+```bash Basic Activity
+curl -X POST "https://your-instance.com/api/v1/activities" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Introduction",
+    "chapter_id": 1,
+    "activity_type": "TYPE_DYNAMIC",
+    "activity_sub_type": "SUBTYPE_DYNAMIC_PAGE",
+    "content": {
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "Welcome to this chapter!"
+        }
+      ]
+    },
+    "published": true
+  }'
+```
+
+```bash Video Activity
+curl -X POST "https://your-instance.com/api/v1/activities/video" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -F "name=Welcome Video" \
+  -F "chapter_id=1" \
+  -F "details={}" \
+  -F "video_file=@/path/to/video.mp4"
+```
+
+```bash External Video
+curl -X POST "https://your-instance.com/api/v1/activities/external_video" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "YouTube Tutorial",
+    "chapter_id": 1,
+    "video_url": "https://www.youtube.com/watch?v=abc123"
+  }'
+```
+
+```bash PDF Document
+curl -X POST "https://your-instance.com/api/v1/activities/documentpdf" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -F "name=Course Slides" \
+  -F "chapter_id=1" \
+  -F "pdf_file=@/path/to/slides.pdf"
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+{
+  "id": 1,
+  "activity_uuid": "activity_xyz789",
+  "name": "Introduction",
+  "activity_type": "TYPE_DYNAMIC",
+  "activity_sub_type": "SUBTYPE_DYNAMIC_PAGE",
+  "content": {
+    "blocks": [
+      {
+        "type": "paragraph",
+        "content": "Welcome to this chapter!"
+      }
+    ]
+  },
+  "details": {},
+  "published": true,
+  "org_id": 1,
+  "course_id": 1,
+  "current_version": 1,
+  "last_modified_by_id": 123,
+  "last_modified_by_username": "instructor",
+  "creation_date": "2024-03-03T10:00:00Z",
+  "update_date": "2024-03-03T10:00:00Z"
+}
+```
+</ResponseExample>
+
+## Specialized Activity Endpoints
+
+LearnHouse provides specialized endpoints for creating specific activity types:
+
+- `POST /api/v1/activities/video` - Upload and create a video activity
+- `POST /api/v1/activities/external_video` - Create an external video activity (YouTube, etc.)
+- `POST /api/v1/activities/documentpdf` - Upload and create a PDF document activity
+
+## Activity Versioning
+
+Activities support automatic versioning:
+- Each update creates a new version
+- Version history can be retrieved via `/api/v1/activities/{activity_uuid}/versions`
+- Previous versions can be restored via `/api/v1/activities/{activity_uuid}/versions/{version_number}/restore`
+

@@ -1,0 +1,112 @@
+---
+title: "Create Chapter"
+api: "POST /api/v1/chapters"
+description: "Create a new chapter in a course"
+---
+
+## Authentication
+
+Requires authentication and appropriate permissions for the course.
+
+## Request Body
+
+<ParamField body="name" type="string" required>
+  Chapter name
+</ParamField>
+
+<ParamField body="course_id" type="integer" required>
+  Course ID where the chapter will be created
+</ParamField>
+
+<ParamField body="org_id" type="integer" required>
+  Organization ID
+</ParamField>
+
+<ParamField body="description" type="string">
+  Chapter description
+</ParamField>
+
+<ParamField body="thumbnail_image" type="string">
+  URL to chapter thumbnail image
+</ParamField>
+
+## Response
+
+<ResponseField name="id" type="integer">
+  Chapter ID
+</ResponseField>
+
+<ResponseField name="chapter_uuid" type="string">
+  Chapter UUID
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  Chapter name
+</ResponseField>
+
+<ResponseField name="description" type="string">
+  Chapter description
+</ResponseField>
+
+<ResponseField name="thumbnail_image" type="string">
+  URL to thumbnail image
+</ResponseField>
+
+<ResponseField name="org_id" type="integer">
+  Organization ID
+</ResponseField>
+
+<ResponseField name="course_id" type="integer">
+  Course ID
+</ResponseField>
+
+<ResponseField name="activities" type="array">
+  Array of activities (empty for new chapters)
+</ResponseField>
+
+<ResponseField name="creation_date" type="string">
+  ISO timestamp of creation
+</ResponseField>
+
+<ResponseField name="update_date" type="string">
+  ISO timestamp of last update
+</ResponseField>
+
+<RequestExample>
+```bash cURL
+curl -X POST "https://your-instance.com/api/v1/chapters" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Getting Started",
+    "course_id": 1,
+    "org_id": 1,
+    "description": "Introduction to Python basics",
+    "thumbnail_image": "https://example.com/chapter-thumb.jpg"
+  }'
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+{
+  "id": 1,
+  "chapter_uuid": "chapter_abc123",
+  "name": "Getting Started",
+  "description": "Introduction to Python basics",
+  "thumbnail_image": "https://example.com/chapter-thumb.jpg",
+  "org_id": 1,
+  "course_id": 1,
+  "activities": [],
+  "creation_date": "2024-03-03T10:00:00Z",
+  "update_date": "2024-03-03T10:00:00Z"
+}
+```
+</ResponseExample>
+
+## Notes
+
+- Chapters are automatically ordered when created
+- The order will be set to the next available position in the course
+- Use the reorder endpoint to change chapter ordering after creation
+

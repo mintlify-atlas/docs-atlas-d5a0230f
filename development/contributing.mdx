@@ -1,0 +1,382 @@
+---
+title: Contributing
+description: How to contribute to LearnHouse development
+---
+
+Thank you for your interest in contributing to LearnHouse! This guide will help you get started with contributing code, documentation, and ideas.
+
+## Getting Started
+
+Before you start contributing, make sure you've set up your development environment:
+
+<Card title="Development Setup" icon="laptop-code" href="/development/setup">
+  Follow the development setup guide to configure your local environment
+</Card>
+
+## Contribution Workflow
+
+LearnHouse follows [GitHub's standard forking model](https://guides.github.com/activities/forking/). Here's the typical workflow:
+
+<Steps>
+  <Step title="Fork the repository">
+    Fork the [LearnHouse repository](https://github.com/learnhouse/learnhouse) to your GitHub account.
+  </Step>
+
+  <Step title="Clone your fork">
+    ```bash
+    git clone https://github.com/YOUR_USERNAME/learnhouse.git
+    cd learnhouse
+    ```
+  </Step>
+
+  <Step title="Create a feature branch">
+    ```bash
+    git checkout -b feature/your-feature-name
+    ```
+    
+    Use descriptive branch names:
+    - `feature/add-quiz-timer`
+    - `fix/course-enrollment-bug`
+    - `docs/update-api-guide`
+  </Step>
+
+  <Step title="Make your changes">
+    Write code, tests, and documentation for your contribution.
+  </Step>
+
+  <Step title="Commit your changes">
+    ```bash
+    git add .
+    git commit -m "Add feature: quiz timer functionality"
+    ```
+    
+    Follow the commit message guidelines below.
+  </Step>
+
+  <Step title="Push to your fork">
+    ```bash
+    git push origin feature/your-feature-name
+    ```
+  </Step>
+
+  <Step title="Create a Pull Request">
+    Open a pull request from your fork to the main LearnHouse repository.
+  </Step>
+</Steps>
+
+## Types of Contributions
+
+### Bug Fixes
+
+<Steps>
+  <Step title="Report the bug">
+    Start an issue [here](https://github.com/learnhouse/learnhouse/issues) to report the bug.
+    
+    Include:
+    - Detailed description of the bug
+    - Steps to reproduce
+    - Expected vs actual behavior
+    - Screenshots or error messages
+    - Environment details (OS, browser, etc.)
+  </Step>
+
+  <Step title="Wait for confirmation">
+    Someone from the team will review the issue and give you the go-ahead.
+  </Step>
+
+  <Step title="Fix the bug">
+    - Create a branch from `main`
+    - Fix the issue
+    - Add tests to prevent regression
+    - Submit a pull request referencing the issue
+  </Step>
+</Steps>
+
+### New Features
+
+<Steps>
+  <Step title="Propose your idea">
+    Start a Discussion [here](https://github.com/learnhouse/learnhouse/discussions/categories/ideas) to propose your idea.
+    
+    Explain:
+    - What problem does it solve?
+    - How should it work?
+    - Any design considerations?
+    - Potential implementation approach
+  </Step>
+
+  <Step title="Get approval">
+    Someone from the team will review your idea and provide feedback.
+  </Step>
+
+  <Step title="Create an issue">
+    Once approved, create an issue and link it to the discussion.
+  </Step>
+
+  <Step title="Implement the feature">
+    - Clone your fork locally
+    - Create a new branch
+    - Implement the feature with tests
+    - Push your commits to your forked repo
+    - Make a Pull Request
+  </Step>
+
+  <Step title="Code review">
+    The code will be reviewed and merged after approval.
+  </Step>
+</Steps>
+
+### Documentation
+
+Documentation improvements are always welcome!
+
+- Fix typos or unclear explanations
+- Add missing documentation
+- Improve examples
+- Translate content
+
+Documentation changes follow the same pull request process.
+
+## Development Guidelines
+
+### Code Style
+
+<Tabs>
+  <Tab title="Backend (Python)">
+    **Style Guide:**
+    - Follow PEP 8 conventions
+    - Use type hints for all functions
+    - Maximum line length: Enforced by Ruff (default)
+    - Use meaningful variable names
+    
+    **Linting:**
+    ```bash
+    cd apps/api
+    uv run ruff check src/
+    ```
+    
+    **Auto-formatting:**
+    ```bash
+    uv run ruff format src/
+    ```
+  </Tab>
+  
+  <Tab title="Frontend (TypeScript)">
+    **Style Guide:**
+    - Use TypeScript for all new code
+    - Follow React best practices
+    - Use functional components with hooks
+    - Prefer named exports
+    
+    **Linting:**
+    ```bash
+    cd apps/web
+    bun run lint
+    ```
+    
+    **Auto-fix:**
+    ```bash
+    bun run lint:fix
+    ```
+  </Tab>
+</Tabs>
+
+### Testing Requirements
+
+All contributions should include appropriate tests:
+
+<CodeGroup>
+```bash Backend Tests
+cd apps/api
+uv run pytest
+
+# Run with coverage
+uv run pytest --cov=src --cov-report=html
+```
+
+```bash Frontend Tests
+cd apps/web
+bun run lint
+```
+</CodeGroup>
+
+<Note>
+  For significant features, add both unit tests and integration tests. See the [Testing Guide](/development/testing) for details.
+</Note>
+
+### Commit Message Guidelines
+
+Write clear, descriptive commit messages:
+
+**Format:**
+```
+<type>: <short description>
+
+<optional longer description>
+
+<optional footer>
+```
+
+**Types:**
+- `feat:` - New feature
+- `fix:` - Bug fix
+- `docs:` - Documentation changes
+- `style:` - Code style changes (formatting, no logic change)
+- `refactor:` - Code refactoring
+- `test:` - Adding or updating tests
+- `chore:` - Maintenance tasks
+
+**Examples:**
+```bash
+feat: add quiz timer functionality
+
+fix: resolve course enrollment race condition
+
+docs: update API authentication guide
+
+test: add security tests for RBAC
+```
+
+### Pull Request Guidelines
+
+When creating a pull request:
+
+<Steps>
+  <Step title="Write a clear title">
+    Use the same format as commit messages:
+    - `feat: Add quiz timer`
+    - `fix: Resolve enrollment bug`
+  </Step>
+
+  <Step title="Provide a detailed description">
+    Include:
+    - What changes were made
+    - Why these changes were needed
+    - How to test the changes
+    - Screenshots (for UI changes)
+    - Related issues/discussions
+  </Step>
+
+  <Step title="Keep PRs focused">
+    - One feature/fix per PR
+    - Avoid mixing unrelated changes
+    - Keep the diff size reasonable
+  </Step>
+
+  <Step title="Ensure tests pass">
+    Make sure all tests pass before requesting review.
+  </Step>
+</Steps>
+
+## Code Review Process
+
+<Steps>
+  <Step title="Automated checks">
+    GitHub Actions will automatically run:
+    - Linting
+    - Type checking
+    - Tests
+    - Build verification
+  </Step>
+
+  <Step title="Team review">
+    A maintainer will review your code and may:
+    - Approve and merge
+    - Request changes
+    - Ask questions for clarification
+  </Step>
+
+  <Step title="Address feedback">
+    If changes are requested:
+    - Make the requested changes
+    - Push new commits to the same branch
+    - Reply to review comments
+  </Step>
+
+  <Step title="Merge">
+    Once approved, a maintainer will merge your PR.
+  </Step>
+</Steps>
+
+## Database Migrations
+
+If your changes modify the database schema:
+
+<Warning>
+  Always create database migrations for schema changes. Never modify the database directly in production.
+</Warning>
+
+```bash
+cd apps/api
+
+# Generate migration
+uv run alembic revision --autogenerate -m "add quiz timer field"
+
+# Review the generated migration file
+# Edit if needed to ensure correctness
+
+# Test the migration
+uv run alembic upgrade head
+
+# Test rollback
+uv run alembic downgrade -1
+```
+
+Include the migration file in your pull request.
+
+## Good First Issues
+
+New to the project? Look for issues labeled:
+
+<CardGroup cols={2}>
+  <Card title="Good First Issue" icon="seedling">
+    Beginner-friendly issues to get started
+  </Card>
+  <Card title="Help Wanted" icon="hand">
+    Issues where we need community help
+  </Card>
+</CardGroup>
+
+[Browse good first issues](https://github.com/learnhouse/learnhouse/issues?q=is%3Aopen+is%3Aissue+label%3A%22good+first+issue%22+label%3A%22help+wanted%22)
+
+## Community
+
+Join our community to get help and discuss ideas:
+
+<CardGroup cols={2}>
+  <Card title="Discord" icon="discord" href="https://discord.gg/CMyZjjYZ6x">
+    Join our Discord server for real-time chat
+  </Card>
+  <Card title="GitHub Discussions" icon="github" href="https://github.com/learnhouse/learnhouse/discussions">
+    Participate in long-form discussions
+  </Card>
+</CardGroup>
+
+## Recognition
+
+Contributors are recognized in several ways:
+
+- Listed in GitHub contributors
+- Mentioned in release notes for significant contributions
+- Featured in the LearnHouse community
+
+## Code of Conduct
+
+We expect all contributors to:
+
+- Be respectful and inclusive
+- Provide constructive feedback
+- Focus on what's best for the community
+- Show empathy towards others
+
+## Questions?
+
+If you have questions about contributing:
+
+- Ask in [GitHub Discussions](https://github.com/learnhouse/learnhouse/discussions)
+- Join our [Discord community](https://discord.gg/CMyZjjYZ6x)
+- Comment on relevant issues
+
+## Thank You!
+
+Your contributions make LearnHouse better for everyone. We appreciate your time and effort! 💖

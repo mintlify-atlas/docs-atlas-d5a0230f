@@ -1,0 +1,302 @@
+---
+title: Documentation Spaces
+---
+
+Manage documentation spaces (docspaces) for organizing documentation content.
+
+<Note>
+  Documentation spaces require the docs feature to be enabled for your organization.
+</Note>
+
+## List Docspaces
+
+<api>GET /api/v1/docspaces/org_slug/{org_slug}/page/{page}/limit/{limit}</api>
+
+Retrieve paginated docspaces for an organization.
+
+### Path Parameters
+
+<ParamField path="org_slug" type="string" required>
+  Organization slug identifier
+</ParamField>
+
+<ParamField path="page" type="integer" required>
+  Page number for pagination
+</ParamField>
+
+<ParamField path="limit" type="integer" required>
+  Number of docspaces per page
+</ParamField>
+
+### Query Parameters
+
+<ParamField query="include_unpublished" type="boolean" default="false">
+  Include unpublished docspaces in results (requires appropriate permissions)
+</ParamField>
+
+### Response Fields
+
+<ResponseField name="id" type="integer">
+  Unique identifier
+</ResponseField>
+
+<ResponseField name="docspace_uuid" type="string">
+  UUID of the docspace
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  Docspace name
+</ResponseField>
+
+<ResponseField name="description" type="string">
+  Docspace description
+</ResponseField>
+
+<ResponseField name="slug" type="string">
+  URL-friendly slug
+</ResponseField>
+
+<ResponseField name="public" type="boolean">
+  Whether the docspace is publicly accessible
+</ResponseField>
+
+<ResponseField name="published" type="boolean">
+  Whether the docspace is published
+</ResponseField>
+
+<ResponseField name="is_default" type="boolean">
+  Whether this is the default docspace for the organization
+</ResponseField>
+
+<ResponseField name="thumbnail_image" type="string">
+  Path to thumbnail image
+</ResponseField>
+
+<ResponseField name="seo" type="object">
+  SEO configuration object
+</ResponseField>
+
+<ResponseField name="nav_config" type="object">
+  Navigation configuration
+</ResponseField>
+
+### Example Request
+
+```bash
+curl -X GET "https://api.learnhouse.app/api/v1/docspaces/org_slug/my-org/page/1/limit/10" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+---
+
+## Get Docspace by UUID
+
+<api>GET /api/v1/docspaces/{docspace_uuid}</api>
+
+Retrieve a single docspace by its UUID.
+
+### Path Parameters
+
+<ParamField path="docspace_uuid" type="string" required>
+  UUID of the docspace
+</ParamField>
+
+---
+
+## Get Docspace by Slug
+
+<api>GET /api/v1/docspaces/org_slug/{org_slug}/slug/{docspace_slug}</api>
+
+Retrieve a docspace by organization and docspace slug.
+
+### Path Parameters
+
+<ParamField path="org_slug" type="string" required>
+  Organization slug
+</ParamField>
+
+<ParamField path="docspace_slug" type="string" required>
+  Docspace slug
+</ParamField>
+
+---
+
+## Get Docspace Metadata
+
+<api>GET /api/v1/docspaces/{docspace_uuid}/meta</api>
+
+Retrieve full docspace metadata including sections, groups, and pages.
+
+### Response
+
+Returns a `FullDocSpaceRead` object that includes all nested sections with their groups and pages.
+
+<ResponseField name="sections" type="array">
+  Array of section objects, each containing:
+  - `id`, `docsection_uuid`, `name`, `description`
+  - `icon`, `slug`, `order`, `published`
+  - `groups`: Array of group objects
+  - `pages`: Array of page objects
+</ResponseField>
+
+### Example Request
+
+```bash
+curl -X GET "https://api.learnhouse.app/api/v1/docspaces/550e8400-e29b-41d4-a716-446655440000/meta" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+---
+
+## Get Default Docspace
+
+<api>GET /api/v1/docspaces/org_slug/{org_slug}/default</api>
+
+Retrieve the default docspace for an organization.
+
+### Path Parameters
+
+<ParamField path="org_slug" type="string" required>
+  Organization slug
+</ParamField>
+
+---
+
+## Search Docpages
+
+<api>GET /api/v1/docspaces/{docspace_uuid}/search</api>
+
+Search for pages within a docspace.
+
+### Path Parameters
+
+<ParamField path="docspace_uuid" type="string" required>
+  UUID of the docspace to search
+</ParamField>
+
+### Query Parameters
+
+<ParamField query="query" type="string" required>
+  Search query string (1-200 characters)
+</ParamField>
+
+<ParamField query="page" type="integer" default="1">
+  Page number (minimum: 1)
+</ParamField>
+
+<ParamField query="limit" type="integer" default="10">
+  Results per page (1-50)
+</ParamField>
+
+### Example Request
+
+```bash
+curl -X GET "https://api.learnhouse.app/api/v1/docspaces/550e8400-e29b-41d4-a716-446655440000/search?query=authentication&limit=20" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+---
+
+## Create Docspace
+
+<api>POST /api/v1/docspaces/</api>
+
+Create a new documentation space.
+
+### Query Parameters
+
+<ParamField query="org_id" type="integer" required>
+  Organization ID
+</ParamField>
+
+### Body Parameters
+
+<ParamField body="name" type="string" required>
+  Docspace name
+</ParamField>
+
+<ParamField body="description" type="string">
+  Docspace description
+</ParamField>
+
+<ParamField body="public" type="boolean" required>
+  Whether the docspace is publicly accessible
+</ParamField>
+
+<ParamField body="published" type="boolean" default="false">
+  Whether the docspace is published
+</ParamField>
+
+<ParamField body="thumbnail_image" type="string">
+  Thumbnail image path
+</ParamField>
+
+### Example Request
+
+```bash
+curl -X POST "https://api.learnhouse.app/api/v1/docspaces/?org_id=123" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "API Documentation",
+    "description": "Complete API reference and guides",
+    "public": true,
+    "published": false
+  }'
+```
+
+---
+
+## Update Docspace
+
+<api>PUT /api/v1/docspaces/{docspace_uuid}</api>
+
+Update a docspace's properties.
+
+### Body Parameters
+
+All fields are optional:
+
+<ParamField body="name" type="string">
+  Docspace name
+</ParamField>
+
+<ParamField body="description" type="string">
+  Docspace description
+</ParamField>
+
+<ParamField body="slug" type="string">
+  URL slug
+</ParamField>
+
+<ParamField body="public" type="boolean">
+  Public accessibility
+</ParamField>
+
+<ParamField body="published" type="boolean">
+  Published status
+</ParamField>
+
+<ParamField body="seo" type="object">
+  SEO configuration
+</ParamField>
+
+<ParamField body="nav_config" type="object">
+  Navigation configuration
+</ParamField>
+
+---
+
+## Set Default Docspace
+
+<api>PUT /api/v1/docspaces/{docspace_uuid}/set-default</api>
+
+Set a docspace as the default for its organization.
+
+---
+
+## Delete Docspace
+
+<api>DELETE /api/v1/docspaces/{docspace_uuid}</api>
+
+Delete a documentation space.

@@ -1,0 +1,152 @@
+---
+title: "List Chapters"
+api: "GET /api/v1/chapters/course/{course_id}/page/{page}/limit/{limit}"
+description: "Get chapters for a course with pagination"
+---
+
+## Authentication
+
+Requires authentication. Access depends on course visibility and user permissions.
+
+## Path Parameters
+
+<ParamField path="course_id" type="integer" required>
+  Course ID
+</ParamField>
+
+<ParamField path="page" type="integer" required>
+  Page number for pagination
+</ParamField>
+
+<ParamField path="limit" type="integer" required>
+  Number of chapters to return per page
+</ParamField>
+
+## Response
+
+<ResponseField name="chapters" type="array">
+  Array of chapter objects
+  
+  <Expandable title="Chapter Object">
+    <ResponseField name="id" type="integer">
+      Chapter ID
+    </ResponseField>
+    
+    <ResponseField name="chapter_uuid" type="string">
+      Chapter UUID
+    </ResponseField>
+    
+    <ResponseField name="name" type="string">
+      Chapter name
+    </ResponseField>
+    
+    <ResponseField name="description" type="string">
+      Chapter description
+    </ResponseField>
+    
+    <ResponseField name="thumbnail_image" type="string">
+      URL to chapter thumbnail image
+    </ResponseField>
+    
+    <ResponseField name="org_id" type="integer">
+      Organization ID
+    </ResponseField>
+    
+    <ResponseField name="course_id" type="integer">
+      Course ID
+    </ResponseField>
+    
+    <ResponseField name="activities" type="array">
+      Array of activities within this chapter
+      
+      <Expandable title="Activity Object">
+        <ResponseField name="id" type="integer">
+          Activity ID
+        </ResponseField>
+        
+        <ResponseField name="activity_uuid" type="string">
+          Activity UUID
+        </ResponseField>
+        
+        <ResponseField name="name" type="string">
+          Activity name
+        </ResponseField>
+        
+        <ResponseField name="activity_type" type="string">
+          Activity type: `TYPE_VIDEO`, `TYPE_DOCUMENT`, `TYPE_DYNAMIC`, `TYPE_ASSIGNMENT`, etc.
+        </ResponseField>
+        
+        <ResponseField name="activity_sub_type" type="string">
+          Activity subtype providing more specific categorization
+        </ResponseField>
+        
+        <ResponseField name="published" type="boolean">
+          Whether the activity is published
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+    
+    <ResponseField name="creation_date" type="string">
+      ISO timestamp of chapter creation
+    </ResponseField>
+    
+    <ResponseField name="update_date" type="string">
+      ISO timestamp of last update
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<RequestExample>
+```bash cURL
+curl -X GET "https://your-instance.com/api/v1/chapters/course/1/page/1/limit/10" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+[
+  {
+    "id": 1,
+    "chapter_uuid": "chapter_abc123",
+    "name": "Getting Started",
+    "description": "Introduction to Python basics",
+    "thumbnail_image": "https://example.com/chapter-thumb.jpg",
+    "org_id": 1,
+    "course_id": 1,
+    "activities": [
+      {
+        "id": 1,
+        "activity_uuid": "activity_xyz789",
+        "name": "Welcome Video",
+        "activity_type": "TYPE_VIDEO",
+        "activity_sub_type": "SUBTYPE_VIDEO_HOSTED",
+        "published": true,
+        "content": {},
+        "details": {},
+        "current_version": 1,
+        "org_id": 1,
+        "course_id": 1,
+        "creation_date": "2024-01-16T10:00:00Z",
+        "update_date": "2024-01-16T10:00:00Z"
+      }
+    ],
+    "creation_date": "2024-01-15T10:00:00Z",
+    "update_date": "2024-01-15T10:00:00Z"
+  },
+  {
+    "id": 2,
+    "chapter_uuid": "chapter_def456",
+    "name": "Python Fundamentals",
+    "description": "Core Python concepts",
+    "thumbnail_image": "",
+    "org_id": 1,
+    "course_id": 1,
+    "activities": [],
+    "creation_date": "2024-01-17T10:00:00Z",
+    "update_date": "2024-01-17T10:00:00Z"
+  }
+]
+```
+</ResponseExample>
+

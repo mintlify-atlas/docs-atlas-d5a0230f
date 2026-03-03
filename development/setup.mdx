@@ -1,0 +1,258 @@
+---
+title: Development Setup
+description: Set up your local development environment for LearnHouse
+---
+
+This guide will help you set up and run LearnHouse in your local development environment.
+
+## Prerequisites
+
+Before you begin, ensure you have the following installed:
+
+<CardGroup cols={3}>
+  <Card title="Docker & Docker Compose" icon="docker">
+    For running PostgreSQL and Redis
+  </Card>
+  <Card title="Bun" icon="code">
+    v1 or later for the frontend
+  </Card>
+  <Card title="Python & uv" icon="python">
+    Python 3.12+ and uv for backend package management
+  </Card>
+</CardGroup>
+
+## Quick Start
+
+The easiest way to get started is using the provided development script.
+
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/learnhouse/learnhouse.git
+    cd learnhouse
+    ```
+  </Step>
+
+  <Step title="Configure environment variables">
+    Create the required `.env` files for backend and frontend (see configuration sections below).
+  </Step>
+
+  <Step title="Run the start script">
+    ```bash
+    ./dev/start.sh
+    ```
+
+    This script will:
+    - Spin up PostgreSQL and Redis containers using Docker
+    - Wait for the database to be ready
+    - Offer to start the API, Web, and Collab servers in parallel
+  </Step>
+</Steps>
+
+<Note>
+  The development script automatically handles infrastructure setup and server startup. You can also start services manually if needed.
+</Note>
+
+## Environment Configuration
+
+### Backend Configuration
+
+Create `apps/api/.env` with the following variables:
+
+| Variable | Description | Default (Dev) |
+| :--- | :--- | :--- |
+| `LEARNHOUSE_SQL_CONNECTION_STRING` | PostgreSQL connection string | `postgresql://learnhouse:learnhouse@localhost:5432/learnhouse` |
+| `LEARNHOUSE_REDIS_CONNECTION_STRING` | Redis connection string | `redis://localhost:6379/0` |
+| `LEARNHOUSE_AUTH_JWT_SECRET_KEY` | Secret key for JWT authentication | (Required) |
+| `LEARNHOUSE_DEVELOPMENT_MODE` | Enables debug mode and Swagger UI | `true` |
+| `LEARNHOUSE_SITE_NAME` | Name of your LearnHouse instance | `LearnHouse` |
+| `LEARNHOUSE_DOMAIN` | Domain for cookie and CORS configuration | `localhost` |
+| `LEARNHOUSE_ALLOWED_REGEXP` | Regex for CORS allowed origins | `.*localhost.*` |
+| `LEARNHOUSE_PORT` | Port for the API server | `8000` |
+| `LEARNHOUSE_INITIAL_ADMIN_EMAIL` | Default admin email for installation | `admin@school.dev` |
+| `LEARNHOUSE_INITIAL_ADMIN_PASSWORD` | Default admin password (Required) | - |
+| `LEARNHOUSE_FRONTEND_DOMAIN` | Frontend domain | `localhost:3000` |
+| `LEARNHOUSE_IS_AI_ENABLED` | Enable AI features | `false` |
+| `LEARNHOUSE_GEMINI_API_KEY` | Gemini API key (if AI enabled) | - |
+
+**Example `apps/api/.env`:**
+
+```env
+LEARNHOUSE_SQL_CONNECTION_STRING=postgresql://learnhouse:learnhouse@localhost:5432/learnhouse
+LEARNHOUSE_REDIS_CONNECTION_STRING=redis://localhost:6379/0
+LEARNHOUSE_AUTH_JWT_SECRET_KEY=generate_a_random_string_here
+LEARNHOUSE_DEVELOPMENT_MODE=true
+LEARNHOUSE_SITE_NAME=LearnHouse
+LEARNHOUSE_DOMAIN=localhost
+LEARNHOUSE_ALLOWED_REGEXP=.*localhost.*
+LEARNHOUSE_PORT=8000
+LEARNHOUSE_INITIAL_ADMIN_EMAIL=admin@school.dev
+LEARNHOUSE_INITIAL_ADMIN_PASSWORD=change_this_password
+LEARNHOUSE_FRONTEND_DOMAIN=localhost:3000
+LEARNHOUSE_IS_AI_ENABLED=false
+```
+
+### Frontend Configuration
+
+Create `apps/web/.env.local` with the following variables:
+
+| Variable | Description | Default (Dev) |
+| :--- | :--- | :--- |
+| `NEXT_PUBLIC_LEARNHOUSE_BACKEND_URL` | Base URL for the backend | `http://localhost:8000/` |
+| `NEXT_PUBLIC_LEARNHOUSE_HTTPS` | Use HTTPS for links | `false` |
+
+<Note>
+  Multi-org mode, default org, and domain configuration are now served automatically from the backend via `/api/v1/instance/info`. Legacy environment variables are still supported for backward compatibility.
+</Note>
+
+**Example `apps/web/.env.local`:**
+
+```env
+NEXT_PUBLIC_LEARNHOUSE_BACKEND_URL=http://localhost:8000/
+NEXT_PUBLIC_LEARNHOUSE_HTTPS=false
+```
+
+## Manual Setup
+
+If you prefer to start services manually:
+
+### Start Infrastructure
+
+```bash
+# Start PostgreSQL and Redis
+docker compose -f dev/docker-compose.yml up -d
+
+# Stop infrastructure
+docker compose -f dev/docker-compose.yml down
+
+# View logs
+docker compose -f dev/docker-compose.yml logs -f
+```
+
+### Start Backend (API)
+
+```bash
+cd apps/api
+uv run python app.py
+```
+
+The API will be available at `http://localhost:8000` with Swagger docs at `http://localhost:8000/docs`.
+
+### Start Frontend (Web)
+
+```bash
+cd apps/web
+bun run dev
+```
+
+The web app will be available at `http://localhost:3000`.
+
+### Start Collaboration Server
+
+```bash
+cd apps/collab
+bun run dev
+```
+
+The real-time collaboration server handles collaborative editing features.
+
+## Database Migrations
+
+LearnHouse uses Alembic for database migrations.
+
+### Create a New Migration
+
+When you modify database models in `apps/api/src/db/`:
+
+```bash
+cd apps/api
+uv run alembic revision --autogenerate -m "description of changes"
+```
+
+### Apply Migrations
+
+```bash
+cd apps/api
+uv run alembic upgrade head
+```
+
+## Development Tools
+
+### API Documentation
+
+When running in development mode (`LEARNHOUSE_DEVELOPMENT_MODE=true`):
+
+- **Swagger UI**: `http://localhost:8000/docs`
+- **ReDoc**: `http://localhost:8000/redoc`
+
+### Code Quality
+
+<CodeGroup>
+```bash Backend Linting
+cd apps/api
+uv run ruff check src/
+```
+
+```bash Frontend Linting
+cd apps/web
+bun run lint
+
+# Auto-fix issues
+bun run lint:fix
+```
+</CodeGroup>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Database connection errors">
+    Ensure Docker containers are running:
+    ```bash
+    docker ps
+    ```
+    
+    You should see `learnhouse-db-dev` and `learnhouse-redis-dev` containers.
+  </Accordion>
+
+  <Accordion title="Port already in use">
+    Check if another service is using the required ports:
+    ```bash
+    # Check port 8000 (API)
+    lsof -i :8000
+    
+    # Check port 3000 (Web)
+    lsof -i :3000
+    
+    # Check port 5432 (PostgreSQL)
+    lsof -i :5432
+    ```
+  </Accordion>
+
+  <Accordion title="Module not found errors">
+    For backend:
+    ```bash
+    cd apps/api
+    uv sync
+    ```
+    
+    For frontend:
+    ```bash
+    cd apps/web
+    bun install
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Architecture" icon="sitemap" href="/development/architecture">
+    Learn about the system architecture
+  </Card>
+  <Card title="Testing" icon="flask" href="/development/testing">
+    Run tests and ensure code quality
+  </Card>
+  <Card title="Contributing" icon="code-pull-request" href="/development/contributing">
+    Contribute to LearnHouse
+  </Card>
+</CardGroup>

@@ -1,0 +1,362 @@
+---
+title: 'Analytics API'
+description: 'Track events and query analytics data for organizations and courses'
+---
+
+## Overview
+
+The Analytics API provides comprehensive tracking and reporting capabilities powered by Tinybird. It supports:
+
+- Event tracking from frontend and backend
+- Organization-level analytics dashboards
+- Course-level analytics (Pro plan)
+- Advanced analytics queries (Enterprise plan)
+- Data export in JSON and CSV formats
+
+## Configuration Status
+
+<CodeGroup>
+```bash GET /api/v1/analytics/status
+curl "https://api.learnhouse.app/api/v1/analytics/status" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+</CodeGroup>
+
+Check if analytics (Tinybird) is configured for the instance.
+
+### Response
+
+<ResponseField name="configured" type="boolean">
+  Whether Tinybird analytics is configured
+</ResponseField>
+
+```json
+{"configured": true}
+```
+
+---
+
+## Track Events
+
+<CodeGroup>
+```bash POST /api/v1/analytics/events
+curl -X POST "https://api.learnhouse.app/api/v1/analytics/events" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "event_name": "activity_completed",
+    "org_id": 123,
+    "session_id": "session_xyz",
+    "properties": {
+      "course_uuid": "course_abc",
+      "activity_uuid": "activity_123",
+      "seconds_spent": 45
+    }
+  }'
+```
+</CodeGroup>
+
+Track a frontend event.
+
+### Request Body
+
+<ParamField body="event_name" type="string" required>
+  Event name (must be in allowed list)
+</ParamField>
+
+<ParamField body="org_id" type="integer" required>
+  Organization ID
+</ParamField>
+
+<ParamField body="session_id" type="string" default="">
+  User session identifier
+</ParamField>
+
+<ParamField body="properties" type="object" default="{}">
+  Event-specific properties
+</ParamField>
+
+### Allowed Events
+
+Events must be in the `ALLOWED_FRONTEND_EVENTS` list (defined in `src/services/analytics/events.py`).
+
+### Data Sanitization
+
+<Note>
+- `seconds_spent` is capped at **4 hours (14,400 seconds)**
+- Negative values are rejected
+- Server automatically enriches events with geo data from headers
+</Note>
+
+---
+
+## Dashboard Queries
+
+### Organization-Level Analytics
+
+<CodeGroup>
+```bash GET /api/v1/analytics/dashboard/{query_name}
+curl "https://api.learnhouse.app/api/v1/analytics/dashboard/active_users?org_id=123&days=30" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+</CodeGroup>
+
+Run analytics queries for the organization.
+
+#### Query Parameters
+
+<ParamField query="org_id" type="integer" required>
+  Organization ID
+</ParamField>
+
+<ParamField query="days" type="integer" default="30">
+  Time range in days
+</ParamField>
+
+#### Available Queries
+
+Core queries (all plans):
+- `active_users` - Daily/monthly active users
+- `enrollment_trend` - Course enrollments over time
+- `completion_rate` - Course completion rates
+
+Advanced queries (Enterprise plan):
+- `user_retention` - Cohort retention analysis
+- `engagement_funnel` - User engagement funnel
+- `learning_paths` - Learning path analytics
+
+<Warning>
+Advanced queries require **Enterprise plan** or higher. Returns `403` error otherwise.
+</Warning>
+
+#### Response Format
+
+<ResponseField name="data" type="array">
+  Array of result rows (enriched with course/activity metadata)
+</ResponseField>
+
+<ResponseField name="rows" type="integer">
+  Number of rows returned
+</ResponseField>
+
+<ResponseField name="meta" type="array">
+  Column metadata from Tinybird
+</ResponseField>
+
+### Detail Queries with User Info
+
+<CodeGroup>
+```bash GET /api/v1/analytics/dashboard/detail/{query_name}
+curl "https://api.learnhouse.app/api/v1/analytics/dashboard/detail/recent_enrollments?org_id=123" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+</CodeGroup>
+
+Run detail queries that include user information.
+
+#### Response
+
+<ResponseField name="data" type="array">
+  Result rows with course/activity metadata
+</ResponseField>
+
+<ResponseField name="users" type="object">
+  Map of user_id to user details (name, email, avatar, etc.)
+</ResponseField>
+
+```json
+{
+  "data": [
+    {
+      "user_id": 456,
+      "course_uuid": "course_abc",
+      "course_name": "Biology 101",
+      "timestamp": "2026-03-01T10:30:00Z"
+    }
+  ],
+  "users": {
+    "456": {
+      "user_uuid": "user_xyz",
+      "first_name": "John",
+      "last_name": "Doe",
+      "username": "johndoe",
+      "email": "john@example.com",
+      "avatar_image": "https://..."
+    }
+  }
+}
+```
+
+---
+
+## Course-Level Analytics
+
+### Course Dashboard Queries
+
+<CodeGroup>
+```bash GET /api/v1/analytics/dashboard/course/{query_name}
+curl "https://api.learnhouse.app/api/v1/analytics/dashboard/course/activity_engagement?org_id=123&course_uuid=course_abc&days=30" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+</CodeGroup>
+
+Run course-specific analytics queries.
+
+<Warning>
+Course analytics requires **Pro plan** or higher.
+</Warning>
+
+#### Query Parameters
+
+<ParamField query="org_id" type="integer" required>
+  Organization ID
+</ParamField>
+
+<ParamField query="course_uuid" type="string" required>
+  Course UUID
+</ParamField>
+
+<ParamField query="days" type="integer" default="30">
+  Time range in days
+</ParamField>
+
+#### Available Course Queries
+
+- `activity_engagement` - Activity-level engagement metrics
+- `student_progress` - Individual student progress
+- `completion_funnel` - Course completion funnel
+- `time_on_activity` - Time spent per activity
+
+### Course Detail Queries
+
+<CodeGroup>
+```bash GET /api/v1/analytics/dashboard/course/detail/{query_name}
+curl "https://api.learnhouse.app/api/v1/analytics/dashboard/course/detail/course_recent_enrollments?org_id=123&course_uuid=course_abc" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+</CodeGroup>
+
+Course detail queries with user information (Pro plan).
+
+---
+
+## PostgreSQL Queries
+
+<CodeGroup>
+```bash GET /api/v1/analytics/dashboard/db/{query_name}
+curl "https://api.learnhouse.app/api/v1/analytics/dashboard/db/grade_distribution?org_id=123" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+</CodeGroup>
+
+Run PostgreSQL-based analytics queries (Pro plan).
+
+### Available DB Queries
+
+- `grade_distribution` - Assignment grade distribution histogram
+
+<Warning>
+All database queries require **Pro plan** or higher.
+</Warning>
+
+---
+
+## Data Export
+
+<CodeGroup>
+```bash GET /api/v1/analytics/export
+curl "https://api.learnhouse.app/api/v1/analytics/export?org_id=123&queries=active_users,enrollment_trend&days=30&format=csv" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -o analytics_export.csv
+```
+</CodeGroup>
+
+Export analytics data as JSON or CSV.
+
+### Query Parameters
+
+<ParamField query="org_id" type="integer" required>
+  Organization ID
+</ParamField>
+
+<ParamField query="queries" type="string" required>
+  Comma-separated list of query names
+</ParamField>
+
+<ParamField query="format" type="string" default="json">
+  Export format: `json` or `csv`
+</ParamField>
+
+<ParamField query="days" type="integer" default="30">
+  Time range in days
+</ParamField>
+
+<ParamField query="course_uuid" type="string">
+  Optional course UUID for course-level exports
+</ParamField>
+
+### CSV Format
+
+CSV exports include section headers for each query:
+
+```csv
+# active_users
+date,count
+2026-03-01,142
+2026-03-02,156
+
+# enrollment_trend
+date,enrollments
+2026-03-01,23
+2026-03-02,31
+```
+
+---
+
+## Plan Information
+
+<CodeGroup>
+```bash GET /api/v1/analytics/plan-info
+curl "https://api.learnhouse.app/api/v1/analytics/plan-info?org_id=123" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+</CodeGroup>
+
+Get analytics tier for the organization.
+
+### Response
+
+<ResponseField name="tier" type="string">
+  Analytics tier: `core` or `advanced`
+</ResponseField>
+
+<ResponseField name="plan" type="string">
+  Current plan name (e.g., `pro`, `enterprise`)
+</ResponseField>
+
+```json
+{
+  "tier": "advanced",
+  "plan": "enterprise"
+}
+```
+
+## Caching
+
+Analytics queries are cached in Redis to improve performance:
+- Cache TTL varies by query type
+- Cache keys include org_id, days, and course_uuid
+- Cache is automatically invalidated on new events
+
+## Security
+
+All analytics endpoints enforce:
+- **Organization membership verification** - Users can only access their org's data
+- **Admin role requirement** - Most queries require admin/maintainer role
+- **Plan-based access control** - Advanced features gated by plan
+
+## Implementation Details
+
+- **Query Engine**: Tinybird SQL API with Redis caching
+- **Metadata Enrichment**: PostgreSQL joins for course/activity/user names
+- **Source Code**: `apps/api/src/routers/analytics.py`

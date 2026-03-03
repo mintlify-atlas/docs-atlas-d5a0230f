@@ -1,0 +1,932 @@
+---
+title: Docker Compose Setup
+description: Docker Compose configuration and architecture for LearnHouse
+---
+
+## Overview
+
+LearnHouse uses Docker Compose to orchestrate multiple services in containers. This provides a consistent deployment environment and simplifies dependency management.
+
+## Architecture
+
+A LearnHouse deployment consists of:
+
+<CardGroup cols={2}>
+  <Card title="Application Services" icon="server">
+    - **learnhouse-app**: Combined API + Web frontend
+    - **learnhouse-collab**: Real-time collaboration WebSocket server
+  </Card>
+
+  <Card title="Infrastructure Services" icon="database">
+    - **db**: PostgreSQL database (optional)
+    - **redis**: Redis cache (optional)
+    - **nginx** or **caddy**: Reverse proxy
+  </Card>
+</CardGroup>
+
+## Service Descriptions
+
+### learnhouse-app
+
+The main application container running both the FastAPI backend and Next.js frontend.
+
+**Image**: `ghcr.io/learnhouse/app:latest` (or versioned tag)
+
+**Ports**: Internal port 3000 (not exposed, accessed via proxy)
+
+**Key Configuration**:
+
+```yaml
+learnhouse-app:
+  image: ghcr.io/learnhouse/app:latest
+  container_name: learnhouse-app-${DEPLOYMENT_ID}
+  restart: unless-stopped
+  env_file:
+    - .env
+  environment:
+    - HOSTNAME=0.0.0.0
+    - LEARNHOUSE_API_URL=http://localhost:9000
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  healthcheck:
+    test: ["CMD", "curl", "-f", "http://localhost/api/v1/health"]
+    interval: 30s
+    timeout: 10s
+    retries: 3
+    start_period: 60s
+```
+
+**Environment Variables**: Loaded from `.env` file
+
+**Health Check**: HTTP GET to `/api/v1/health` endpoint
+
+### learnhouse-collab
+
+Real-time collaboration service for concurrent editing.
+
+**Image**: `ghcr.io/learnhouse/collab:latest`
+
+**Ports**: Internal port 4000 (WebSocket)
+
+**Key Configuration**:
+
+```yaml
+learnhouse-collab:
+  image: ghcr.io/learnhouse/collab:latest
+  container_name: learnhouse-collab-${DEPLOYMENT_ID}
+  restart: unless-stopped
+  env_file:
+    - .env
+  environment:
+    - COLLAB_PORT=4000
+    - LEARNHOUSE_API_URL=http://learnhouse-app:9000
+  depends_on:
+    learnhouse-app:
+      condition: service_healthy
+```
+
+**Dependencies**: Waits for `learnhouse-app` to be healthy
+
+### nginx (HTTP Proxy)
+
+Reverse proxy for routing traffic to application services.
+
+**Image**: `nginx:alpine`
+
+**Ports**: `${HTTP_PORT:-80}:80`
+
+**Configuration**:
+
+```yaml
+nginx:
+  image: nginx:alpine
+  container_name: learnhouse-nginx-${DEPLOYMENT_ID}
+  restart: unless-stopped
+  ports:
+    - "${HTTP_PORT:-80}:80"
+  volumes:
+    - ./extra/nginx.prod.conf:/etc/nginx/conf.d/default.conf:ro
+  depends_on:
+    learnhouse-app:
+      condition: service_healthy
+  healthcheck:
+    test: ["CMD-SHELL", "wget --quiet --tries=1 --spider http://localhost/ || exit 1"]
+    interval: 30s
+    timeout: 10s
+    retries: 3
+```
+
+**Configuration File**: `extra/nginx.prod.conf`
+
+**Example nginx.prod.conf**:
+
+```nginx
+server {
+    listen 80;
+    server_name _;
+    client_max_body_size 100M;
+
+    location / {
+        proxy_pass http://learnhouse-app:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_cache_bypass $http_upgrade;
+    }
+
+    location /collab {
+        proxy_pass http://learnhouse-collab:4000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+}
+```
+
+### caddy (HTTPS Proxy with Auto SSL)
+
+Reverse proxy with automatic Let's Encrypt SSL certificates.
+
+**Image**: `caddy:2-alpine`
+
+**Ports**:
+- `80:80` (HTTP, redirects to HTTPS)
+- `${HTTP_PORT:-443}:443` (HTTPS)
+
+**Configuration**:
+
+```yaml
+caddy:
+  image: caddy:2-alpine
+  container_name: learnhouse-caddy-${DEPLOYMENT_ID}
+  restart: unless-stopped
+  ports:
+    - "80:80"
+    - "${HTTP_PORT:-443}:443"
+  volumes:
+    - ./extra/Caddyfile:/etc/caddy/Caddyfile:ro
+    - learnhouse_caddy_data:/data
+    - learnhouse_caddy_config:/config
+  depends_on:
+    learnhouse-app:
+      condition: service_healthy
+```
+
+**Configuration File**: `extra/Caddyfile`
+
+**Example Caddyfile**:
+
+```caddy
+{$LEARNHOUSE_DOMAIN} {
+    reverse_proxy learnhouse-app:3000
+    
+    handle /collab* {
+        reverse_proxy learnhouse-collab:4000
+    }
+}
+```
+
+**Volumes**:
+- `learnhouse_caddy_data`: Certificate storage
+- `learnhouse_caddy_config`: Caddy configuration cache
+
+### db (PostgreSQL)
+
+Relational database for storing all application data.
+
+**Image**: `postgres:18-alpine` or `pgvector/pgvector:pg18` (for AI features)
+
+**Ports**: Internal port 5432 (not exposed externally)
+
+**Configuration**:
+
+```yaml
+db:
+  image: postgres:18-alpine
+  container_name: learnhouse-db-${DEPLOYMENT_ID}
+  restart: unless-stopped
+  env_file:
+    - .env
+  environment:
+    - POSTGRES_USER=${POSTGRES_USER:-learnhouse}
+    - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-learnhouse}
+    - POSTGRES_DB=${POSTGRES_DB:-learnhouse}
+  volumes:
+    - learnhouse_db_data:/var/lib/postgresql/data
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-learnhouse}"]
+    interval: 5s
+    timeout: 4s
+    retries: 5
+```
+
+**Volume**: `learnhouse_db_data` - Persistent database storage
+
+**Health Check**: `pg_isready` command
+
+**AI Database Variant**:
+
+For AI features (vector embeddings), use `pgvector/pgvector:pg18`:
+
+```yaml
+db:
+  image: pgvector/pgvector:pg18
+  # ... rest of configuration
+```
+
+### redis (Cache)
+
+In-memory cache for sessions, jobs, and temporary data.
+
+**Image**: `redis:8.6.1-alpine`
+
+**Ports**: Internal port 6379 (not exposed externally)
+
+**Configuration**:
+
+```yaml
+redis:
+  image: redis:8.6.1-alpine
+  container_name: learnhouse-redis-${DEPLOYMENT_ID}
+  restart: unless-stopped
+  command: redis-server --appendonly yes
+  volumes:
+    - learnhouse_redis_data:/data
+  healthcheck:
+    test: ["CMD", "redis-cli", "ping"]
+    interval: 5s
+    timeout: 4s
+    retries: 5
+```
+
+**Volume**: `learnhouse_redis_data` - Persistent cache storage
+
+**Command**: `redis-server --appendonly yes` - Enables AOF persistence
+
+**Health Check**: `redis-cli ping`
+
+## Complete Example
+
+### Standard Deployment (HTTP)
+
+```yaml
+name: learnhouse-a1b2c3d4
+
+services:
+  learnhouse-app:
+    image: ghcr.io/learnhouse/app:latest
+    container_name: learnhouse-app-a1b2c3d4
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - HOSTNAME=0.0.0.0
+      - LEARNHOUSE_API_URL=http://localhost:9000
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - learnhouse-network-a1b2c3d4
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  learnhouse-collab:
+    image: ghcr.io/learnhouse/collab:latest
+    container_name: learnhouse-collab-a1b2c3d4
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - COLLAB_PORT=4000
+      - LEARNHOUSE_API_URL=http://learnhouse-app:9000
+    depends_on:
+      learnhouse-app:
+        condition: service_healthy
+    networks:
+      - learnhouse-network-a1b2c3d4
+
+  nginx:
+    image: nginx:alpine
+    container_name: learnhouse-nginx-a1b2c3d4
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-80}:80"
+    volumes:
+      - ./extra/nginx.prod.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      learnhouse-app:
+        condition: service_healthy
+      learnhouse-collab:
+        condition: service_started
+    networks:
+      - learnhouse-network-a1b2c3d4
+    healthcheck:
+      test: ["CMD-SHELL", "wget --quiet --tries=1 --spider http://localhost/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  db:
+    image: postgres:18-alpine
+    container_name: learnhouse-db-a1b2c3d4
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-learnhouse}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-learnhouse}
+      - POSTGRES_DB=${POSTGRES_DB:-learnhouse}
+    volumes:
+      - learnhouse_db_data_a1b2c3d4:/var/lib/postgresql/data
+    networks:
+      - learnhouse-network-a1b2c3d4
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-learnhouse}"]
+      interval: 5s
+      timeout: 4s
+      retries: 5
+
+  redis:
+    image: redis:8.6.1-alpine
+    container_name: learnhouse-redis-a1b2c3d4
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - learnhouse_redis_data_a1b2c3d4:/data
+    networks:
+      - learnhouse-network-a1b2c3d4
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 4s
+      retries: 5
+
+networks:
+  learnhouse-network-a1b2c3d4:
+    driver: bridge
+
+volumes:
+  learnhouse_db_data_a1b2c3d4:
+  learnhouse_redis_data_a1b2c3d4:
+```
+
+### Auto SSL Deployment (HTTPS with Caddy)
+
+```yaml
+name: learnhouse-e5f6g7h8
+
+services:
+  learnhouse-app:
+    # ... same as above
+
+  learnhouse-collab:
+    # ... same as above
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: learnhouse-caddy-e5f6g7h8
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "${HTTP_PORT:-443}:443"
+    volumes:
+      - ./extra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - learnhouse_caddy_data_e5f6g7h8:/data
+      - learnhouse_caddy_config_e5f6g7h8:/config
+    depends_on:
+      learnhouse-app:
+        condition: service_healthy
+    networks:
+      - learnhouse-network-e5f6g7h8
+    healthcheck:
+      test: ["CMD-SHELL", "wget --quiet --tries=1 --spider http://localhost:80/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  db:
+    # ... same as above
+
+  redis:
+    # ... same as above
+
+networks:
+  learnhouse-network-e5f6g7h8:
+    driver: bridge
+
+volumes:
+  learnhouse_db_data_e5f6g7h8:
+  learnhouse_redis_data_e5f6g7h8:
+  learnhouse_caddy_data_e5f6g7h8:
+  learnhouse_caddy_config_e5f6g7h8:
+```
+
+### External Database Deployment
+
+```yaml
+name: learnhouse-x1y2z3a4
+
+services:
+  learnhouse-app:
+    image: ghcr.io/learnhouse/app:latest
+    container_name: learnhouse-app-x1y2z3a4
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - HOSTNAME=0.0.0.0
+      - LEARNHOUSE_API_URL=http://localhost:9000
+    # No depends_on for external services
+    networks:
+      - learnhouse-network-x1y2z3a4
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  learnhouse-collab:
+    # ... same configuration
+
+  caddy:
+    # ... same configuration
+
+  # No db or redis services - using external
+
+networks:
+  learnhouse-network-x1y2z3a4:
+    driver: bridge
+
+# No database/redis volumes needed
+volumes:
+  learnhouse_caddy_data_x1y2z3a4:
+  learnhouse_caddy_config_x1y2z3a4:
+```
+
+## Networking
+
+### Bridge Network
+
+Each deployment uses an isolated bridge network:
+
+```yaml
+networks:
+  learnhouse-network-${DEPLOYMENT_ID}:
+    driver: bridge
+```
+
+**Benefits**:
+- Service isolation between deployments
+- Internal DNS resolution (services can reach each other by name)
+- Network-level security (external traffic only via proxy)
+
+### Service Communication
+
+**Internal URLs**:
+- `learnhouse-app:3000` - Application HTTP
+- `learnhouse-app:9000` - Application API (internal)
+- `learnhouse-collab:4000` - Collaboration WebSocket
+- `db:5432` - PostgreSQL
+- `redis:6379` - Redis
+
+**External Access**:
+- Only the proxy (nginx/caddy) exposes ports to the host
+- All other services are internal to the Docker network
+
+## Volumes
+
+### Named Volumes
+
+LearnHouse uses named volumes for persistence:
+
+```yaml
+volumes:
+  learnhouse_db_data_${DEPLOYMENT_ID}:      # PostgreSQL data
+  learnhouse_redis_data_${DEPLOYMENT_ID}:   # Redis persistence
+  learnhouse_caddy_data_${DEPLOYMENT_ID}:   # SSL certificates
+  learnhouse_caddy_config_${DEPLOYMENT_ID}: # Caddy config
+```
+
+**Volume Naming**:
+
+Each deployment ID ensures isolated volumes, allowing multiple LearnHouse deployments on the same host.
+
+### Volume Backup
+
+Backup volumes manually:
+
+```bash
+# Backup database volume
+docker run --rm \
+  -v learnhouse_db_data_a1b2c3d4:/data \
+  -v $(pwd):/backup \
+  alpine tar czf /backup/db-backup.tar.gz /data
+
+# Restore database volume
+docker run --rm \
+  -v learnhouse_db_data_a1b2c3d4:/data \
+  -v $(pwd):/backup \
+  alpine tar xzf /backup/db-backup.tar.gz -C /
+```
+
+Or use the CLI:
+
+```bash
+npx learnhouse backup
+```
+
+## Resource Limits
+
+Set memory and CPU limits to prevent resource exhaustion:
+
+```yaml
+services:
+  learnhouse-app:
+    mem_limit: 2g
+    cpus: 1.5
+  
+  db:
+    mem_limit: 1g
+    cpus: 1.0
+  
+  redis:
+    mem_limit: 512m
+    cpus: 0.5
+```
+
+**Using CLI**:
+
+```bash
+npx learnhouse deployments
+# Select "Set resource limits"
+```
+
+**Recommended Limits**:
+
+| Service | Memory | CPUs |
+|---------|--------|------|
+| learnhouse-app | 1-2g | 1-2 |
+| learnhouse-collab | 256-512m | 0.5-1 |
+| db | 512m-2g | 0.5-1 |
+| redis | 256-512m | 0.5 |
+| nginx/caddy | 128-256m | 0.25-0.5 |
+
+## Health Checks
+
+Health checks ensure services are running correctly:
+
+### Application Health Check
+
+```yaml
+healthcheck:
+  test: ["CMD", "curl", "-f", "http://localhost/api/v1/health"]
+  interval: 30s
+  timeout: 10s
+  retries: 3
+  start_period: 60s
+```
+
+- **Test**: HTTP GET to health endpoint
+- **Interval**: Check every 30 seconds
+- **Timeout**: Fail if no response in 10 seconds
+- **Retries**: Mark unhealthy after 3 consecutive failures
+- **Start Period**: Allow 60 seconds for startup before checking
+
+### Database Health Check
+
+```yaml
+healthcheck:
+  test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-learnhouse}"]
+  interval: 5s
+  timeout: 4s
+  retries: 5
+```
+
+### Redis Health Check
+
+```yaml
+healthcheck:
+  test: ["CMD", "redis-cli", "ping"]
+  interval: 5s
+  timeout: 4s
+  retries: 5
+```
+
+### Viewing Health Status
+
+```bash
+docker compose ps
+```
+
+Output shows health status:
+```
+NAME                    STATUS                HEALTH
+learnhouse-app          Up 2 hours            healthy
+learnhouse-db           Up 2 hours            healthy
+learnhouse-redis        Up 2 hours            healthy
+```
+
+## Restart Policies
+
+```yaml
+restart: unless-stopped
+```
+
+**Options**:
+- `no`: Never restart (default)
+- `always`: Always restart on failure
+- `on-failure`: Restart only on non-zero exit
+- `unless-stopped`: Always restart unless manually stopped
+
+**Recommended**: `unless-stopped` (survives host reboots, respects manual stops)
+
+## Environment Variables
+
+Services load environment from `.env`:
+
+```yaml
+env_file:
+  - .env
+```
+
+Additional environment can be set inline:
+
+```yaml
+environment:
+  - HOSTNAME=0.0.0.0
+  - CUSTOM_VAR=value
+```
+
+**Inline vs File**:
+- Use `.env` for secrets and configuration
+- Use `environment:` for container-specific variables
+
+See [Environment Variables](/self-hosting/environment-variables) for complete reference.
+
+## Commands
+
+### Start Services
+
+```bash
+docker compose up -d
+```
+
+**Flags**:
+- `-d`: Detached mode (run in background)
+- `--build`: Rebuild images before starting
+- `--force-recreate`: Recreate containers even if config unchanged
+
+### Stop Services
+
+```bash
+docker compose down
+```
+
+**Flags**:
+- `-v`: Remove volumes (deletes data!)
+- `--remove-orphans`: Remove containers for services not in compose file
+
+### View Logs
+
+```bash
+docker compose logs -f
+```
+
+**Flags**:
+- `-f`: Follow (stream) logs
+- `--tail=100`: Show last 100 lines
+- `<service>`: Show logs for specific service
+
+### Restart Services
+
+```bash
+docker compose restart
+```
+
+Restart a specific service:
+
+```bash
+docker compose restart learnhouse-app
+```
+
+### Pull Images
+
+```bash
+docker compose pull
+```
+
+Pulls latest versions of all images.
+
+### View Status
+
+```bash
+docker compose ps
+```
+
+Shows running containers, status, and health.
+
+### Execute Commands
+
+```bash
+docker compose exec learnhouse-app sh
+```
+
+Open shell in a running container.
+
+### View Resource Usage
+
+```bash
+docker stats
+```
+
+Real-time resource usage for all containers.
+
+## Customization
+
+### Adding Custom Volumes
+
+```yaml
+services:
+  learnhouse-app:
+    volumes:
+      - ./custom-config:/app/config:ro
+      - ./uploads:/app/uploads
+```
+
+### Adding Environment Variables
+
+```yaml
+services:
+  learnhouse-app:
+    environment:
+      - FEATURE_FLAG_BETA=true
+      - LOG_LEVEL=debug
+```
+
+### Changing Ports
+
+```yaml
+services:
+  nginx:
+    ports:
+      - "8080:80"  # Map host port 8080 to container port 80
+```
+
+### Using Custom Images
+
+```yaml
+services:
+  learnhouse-app:
+    image: myregistry.com/learnhouse:custom
+```
+
+### Multiple Replicas (Scaling)
+
+Docker Compose doesn't natively support replicas with unique names. For horizontal scaling, use:
+
+- Docker Swarm mode
+- Kubernetes
+- Multiple Compose files with different names
+
+## Troubleshooting
+
+### Services Won't Start
+
+```bash
+# Check service status
+docker compose ps
+
+# View logs for failed service
+docker compose logs <service>
+
+# Verify configuration
+docker compose config
+```
+
+### Port Conflicts
+
+```bash
+# Check what's using the port
+sudo lsof -i :80
+
+# Change port in .env
+echo "HTTP_PORT=8080" >> .env
+
+# Restart
+docker compose down && docker compose up -d
+```
+
+### Health Check Failures
+
+```bash
+# Check container logs
+docker compose logs learnhouse-app
+
+# Execute health check manually
+docker compose exec learnhouse-app curl -f http://localhost/api/v1/health
+
+# Verify dependencies are healthy
+docker compose ps
+```
+
+### Database Connection Issues
+
+```bash
+# Check database is running
+docker compose ps db
+
+# Test database connectivity
+docker compose exec db pg_isready -U learnhouse
+
+# Check connection string in .env
+cat .env | grep LEARNHOUSE_SQL_CONNECTION_STRING
+```
+
+### Out of Memory
+
+```bash
+# Check resource usage
+docker stats
+
+# Set memory limits
+npx learnhouse deployments  # Select "Set resource limits"
+
+# Or edit docker-compose.yml
+```
+
+### Disk Space Issues
+
+```bash
+# Check Docker disk usage
+docker system df
+
+# Remove unused images and containers
+docker system prune -a
+
+# Remove unused volumes (careful!)
+docker volume prune
+```
+
+## Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Use Health Checks" icon="heart-pulse">
+    Don't disable health checks. They ensure services are ready before dependents start.
+  </Card>
+
+  <Card title="Set Resource Limits" icon="gauge">
+    Prevent resource exhaustion by setting memory and CPU limits.
+  </Card>
+
+  <Card title="Named Volumes" icon="hard-drive">
+    Use named volumes instead of bind mounts for database data.
+  </Card>
+
+  <Card title="Restart Policies" icon="rotate">
+    Use `unless-stopped` for automatic recovery from failures.
+  </Card>
+
+  <Card title="Network Isolation" icon="network-wired">
+    Keep services on internal networks; only expose proxy ports.
+  </Card>
+
+  <Card title="Version Control" icon="code-branch">
+    Commit `docker-compose.yml` (but NOT `.env`) to version control.
+  </Card>
+</CardGroup>
+
+## See Also
+
+<CardGroup cols={2}>
+  <Card title="Deployment Guide" icon="rocket" href="/self-hosting/deployment">
+    Complete deployment walkthrough
+  </Card>
+
+  <Card title="Configuration" icon="gear" href="/self-hosting/configuration">
+    Configuration reference
+  </Card>
+
+  <Card title="Environment Variables" icon="code" href="/self-hosting/environment-variables">
+    All environment variables
+  </Card>
+
+  <Card title="CLI Reference" icon="terminal" href="/self-hosting/cli-reference">
+    Learn all CLI commands
+  </Card>
+</CardGroup>

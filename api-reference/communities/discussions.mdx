@@ -1,0 +1,305 @@
+---
+title: Discussion Endpoints
+---
+
+Manage community discussions, comments, votes, and reactions.
+
+## List Discussions
+
+<api>GET /api/v1/communities/{community_uuid}/discussions</api>
+
+Retrieve paginated discussions for a community with sorting options.
+
+### Path Parameters
+
+<ParamField path="community_uuid" type="string" required>
+  UUID of the community
+</ParamField>
+
+### Query Parameters
+
+<ParamField query="sort_by" type="string" default="recent">
+  Sorting method: `recent` (newest first), `upvotes` (most upvoted), or `hot` (trending)
+</ParamField>
+
+<ParamField query="page" type="integer" default="1">
+  Page number for pagination (minimum: 1)
+</ParamField>
+
+<ParamField query="limit" type="integer" default="10">
+  Results per page (minimum: 1, maximum: 100)
+</ParamField>
+
+<ParamField query="label" type="string">
+  Filter by discussion label: `general`, `question`, `idea`, `announcement`, or `showcase`
+</ParamField>
+
+### Response Fields
+
+<ResponseField name="id" type="integer">
+  Unique identifier
+</ResponseField>
+
+<ResponseField name="discussion_uuid" type="string">
+  UUID of the discussion
+</ResponseField>
+
+<ResponseField name="title" type="string">
+  Discussion title
+</ResponseField>
+
+<ResponseField name="content" type="string">
+  Discussion content/body
+</ResponseField>
+
+<ResponseField name="label" type="string">
+  Discussion category label
+</ResponseField>
+
+<ResponseField name="emoji" type="string">
+  Optional emoji associated with the discussion
+</ResponseField>
+
+<ResponseField name="upvote_count" type="integer">
+  Number of upvotes
+</ResponseField>
+
+<ResponseField name="is_pinned" type="boolean">
+  Whether the discussion is pinned
+</ResponseField>
+
+<ResponseField name="is_locked" type="boolean">
+  Whether the discussion is locked (no new comments)
+</ResponseField>
+
+<ResponseField name="has_voted" type="boolean">
+  Whether the current user has upvoted this discussion
+</ResponseField>
+
+<ResponseField name="author" type="object">
+  Author information (UserRead object)
+</ResponseField>
+
+### Example Request
+
+```bash
+curl -X GET "https://api.learnhouse.app/api/v1/communities/550e8400-e29b-41d4-a716-446655440000/discussions?sort_by=hot&page=1&limit=20" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+---
+
+## Create Discussion
+
+<api>POST /api/v1/communities/{community_uuid}/discussions</api>
+
+Create a new discussion in a community.
+
+### Path Parameters
+
+<ParamField path="community_uuid" type="string" required>
+  UUID of the community
+</ParamField>
+
+### Body Parameters
+
+<ParamField body="title" type="string" required>
+  Discussion title
+</ParamField>
+
+<ParamField body="content" type="string">
+  Discussion content/body (markdown supported)
+</ParamField>
+
+<ParamField body="label" type="string" default="general">
+  Discussion label: `general`, `question`, `idea`, `announcement`, or `showcase`
+</ParamField>
+
+<ParamField body="emoji" type="string">
+  Optional emoji to associate with the discussion
+</ParamField>
+
+### Example Request
+
+```bash
+curl -X POST "https://api.learnhouse.app/api/v1/communities/550e8400-e29b-41d4-a716-446655440000/discussions" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "How to optimize API performance?",
+    "content": "I am working on optimizing our API endpoints...",
+    "label": "question",
+    "emoji": "🚀"
+  }'
+```
+
+---
+
+## Get Discussion Labels
+
+<api>GET /api/v1/discussions/labels</api>
+
+Retrieve available discussion labels with their metadata.
+
+### Response
+
+Returns an array of label objects.
+
+<ResponseField name="id" type="string">
+  Label identifier
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  Display name
+</ResponseField>
+
+<ResponseField name="color" type="string">
+  Hex color code
+</ResponseField>
+
+<ResponseField name="icon" type="string">
+  Icon name
+</ResponseField>
+
+### Example Response
+
+```json
+[
+  {"id": "general", "name": "General", "color": "#6B7280", "icon": "MessageSquare"},
+  {"id": "question", "name": "Q&A", "color": "#EAB308", "icon": "HelpCircle"},
+  {"id": "idea", "name": "Ideas", "color": "#8B5CF6", "icon": "Lightbulb"},
+  {"id": "announcement", "name": "Announcements", "color": "#3B82F6", "icon": "Megaphone"},
+  {"id": "showcase", "name": "Show and Tell", "color": "#10B981", "icon": "Star"}
+]
+```
+
+---
+
+## Vote on Discussion
+
+<api>POST /api/v1/discussions/{discussion_uuid}/vote</api>
+
+Upvote a discussion.
+
+### Path Parameters
+
+<ParamField path="discussion_uuid" type="string" required>
+  UUID of the discussion to upvote
+</ParamField>
+
+### Example Request
+
+```bash
+curl -X POST "https://api.learnhouse.app/api/v1/discussions/550e8400-e29b-41d4-a716-446655440000/vote" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+---
+
+## Remove Vote
+
+<api>DELETE /api/v1/discussions/{discussion_uuid}/vote</api>
+
+Remove an upvote from a discussion.
+
+---
+
+## Discussion Comments
+
+### List Comments
+
+<api>GET /api/v1/discussions/{discussion_uuid}/comments</api>
+
+Retrieve paginated comments for a discussion.
+
+**Query Parameters:**
+- `page` (integer, default: 1)
+- `limit` (integer, default: 50, max: 100)
+
+### Create Comment
+
+<api>POST /api/v1/discussions/{discussion_uuid}/comments</api>
+
+Create a new comment on a discussion. Discussion must not be locked.
+
+**Body:**
+```json
+{
+  "content": "Great question! Here's my approach..."
+}
+```
+
+### Update Comment
+
+<api>PUT /api/v1/comments/{comment_uuid}</api>
+
+Update a comment (author only).
+
+### Delete Comment
+
+<api>DELETE /api/v1/comments/{comment_uuid}</api>
+
+Delete a comment (author or community admin).
+
+### Vote on Comment
+
+<api>POST /api/v1/comments/{comment_uuid}/vote</api>
+
+Upvote a comment.
+
+<api>DELETE /api/v1/comments/{comment_uuid}/vote</api>
+
+Remove upvote from a comment.
+
+---
+
+## Discussion Reactions
+
+### Get Reactions
+
+<api>GET /api/v1/discussions/{discussion_uuid}/reactions</api>
+
+Get all reactions for a discussion, grouped by emoji.
+
+### Toggle Reaction
+
+<api>POST /api/v1/discussions/{discussion_uuid}/reactions</api>
+
+Add or remove a reaction on a discussion.
+
+**Body:**
+```json
+{
+  "emoji": "👍"
+}
+```
+
+---
+
+## Pin/Lock Discussions
+
+### Pin Discussion
+
+<api>PUT /api/v1/discussions/{discussion_uuid}/pin</api>
+
+Pin or unpin a discussion (author or admin).
+
+**Body:**
+```json
+{
+  "is_pinned": true
+}
+```
+
+### Lock Discussion
+
+<api>PUT /api/v1/discussions/{discussion_uuid}/lock</api>
+
+Lock or unlock a discussion (author or admin).
+
+**Body:**
+```json
+{
+  "is_locked": true
+}
+```

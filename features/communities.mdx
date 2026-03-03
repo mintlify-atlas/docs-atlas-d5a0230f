@@ -1,0 +1,434 @@
+---
+title: 'Communities'
+description: 'Discussion forums, community engagement, and collaborative learning'
+icon: 'users'
+---
+
+## Overview
+
+LearnHouse Communities provide discussion forums where learners can ask questions, share knowledge, and collaborate. Communities support threaded discussions, voting, reactions, and moderation.
+
+## Creating a Community
+
+<Steps>
+  <Step title="Navigate to Communities">
+    Go to the Communities section in your organization
+  </Step>
+  <Step title="Create New Community">
+    Click "New Community" and provide:
+    - Community name
+    - Description
+    - Visibility (public/private)
+    - Icon or thumbnail
+  </Step>
+  <Step title="Configure Settings">
+    Set up community options:
+    - Who can post (all users, specific groups)
+    - Moderation rules
+    - Discussion labels
+  </Step>
+  <Step title="Publish">
+    Save and publish your community
+  </Step>
+</Steps>
+
+## Discussion Features
+
+### Creating Discussions
+
+<CardGroup cols={2}>
+  <Card title="Discussion Topics" icon="message">
+    Create new discussion threads:
+    - Title
+    - Rich text content
+    - Discussion label/category
+    - Optional emoji
+  </Card>
+  <Card title="Labels" icon="tags">
+    Organize discussions by type:
+    - General
+    - Question
+    - Announcement
+    - Bug Report
+    - Feature Request
+    - Show & Tell
+  </Card>
+</CardGroup>
+
+### Discussion Labels
+
+Default labels available:
+
+<Tabs>
+  <Tab title="General">
+    - Default category
+    - General discussions
+    - Open-ended topics
+    - Community chat
+  </Tab>
+  <Tab title="Question">
+    - Help requests
+    - How-to questions
+    - Clarification needed
+    - Problem-solving
+  </Tab>
+  <Tab title="Announcement">
+    - Important updates
+    - Course changes
+    - Community news
+    - Event notifications
+  </Tab>
+  <Tab title="Bug Report">
+    - Technical issues
+    - Error reports
+    - Platform bugs
+    - Content issues
+  </Tab>
+  <Tab title="Feature Request">
+    - Suggestions
+    - Improvement ideas
+    - New feature proposals
+  </Tab>
+  <Tab title="Show & Tell">
+    - Student projects
+    - Success stories
+    - Portfolio sharing
+    - Knowledge sharing
+  </Tab>
+</Tabs>
+
+## Discussion Management
+
+### Sorting & Filtering
+
+<CardGroup cols={2}>
+  <Card title="Sort by Recent" icon="clock">
+    Show newest discussions first (default)
+  </Card>
+  <Card title="Sort by Upvotes" icon="arrow-up">
+    Show most upvoted discussions first
+  </Card>
+  <Card title="Sort by Hot" icon="fire">
+    Combination of recency and upvotes - surfaces trending discussions
+  </Card>
+  <Card title="Filter by Label" icon="filter">
+    Show only discussions with specific labels
+  </Card>
+</CardGroup>
+
+### Pinning Discussions
+
+Highlight important discussions:
+
+<Steps>
+  <Step title="Select Discussion">
+    Navigate to the discussion you want to pin
+  </Step>
+  <Step title="Pin">
+    Click the pin icon (requires author or admin role)
+  </Step>
+  <Step title="Pinned Display">
+    Pinned discussions appear at the top of the list, regardless of sorting
+  </Step>
+</Steps>
+
+<Info>
+Pinned discussions are useful for announcements, FAQs, and important resources.
+</Info>
+
+### Locking Discussions
+
+Prevent further comments:
+
+- Lock resolved discussions
+- Close outdated threads
+- Prevent spam on controversial topics
+- Archive completed discussions
+
+<Warning>
+Only discussion authors and admins can lock/unlock discussions.
+</Warning>
+
+## Voting System
+
+### Upvoting
+
+Users can upvote discussions and comments:
+
+<CardGroup cols={2}>
+  <Card title="Discussion Votes" icon="thumbs-up">
+    - One vote per user per discussion
+    - Upvote to show agreement/value
+    - Remove upvote to undo
+    - Vote count displayed prominently
+  </Card>
+  <Card title="Comment Votes" icon="comment-plus">
+    - Vote on individual comments
+    - Highlight helpful responses
+    - Sort comments by votes
+    - Reward quality contributions
+  </Card>
+</CardGroup>
+
+### Vote-Based Sorting
+
+Leverage votes for content discovery:
+
+```typescript
+// Hot score algorithm combines recency and votes
+hotScore = upvotes / (hoursSinceCreation + 2)^1.5
+```
+
+- Recent posts with many upvotes rank higher
+- Older posts gradually decrease in ranking
+- Balanced between trending and popular
+
+## Comments & Replies
+
+### Adding Comments
+
+<Steps>
+  <Step title="Navigate to Discussion">
+    Open the discussion thread
+  </Step>
+  <Step title="Write Comment">
+    Use the comment box at the bottom:
+    - Rich text editor
+    - Markdown support
+    - Code formatting
+    - Mention users with @username
+  </Step>
+  <Step title="Submit">
+    Post your comment (visible immediately)
+  </Step>
+</Steps>
+
+### Comment Features
+
+<CardGroup cols={2}>
+  <Card title="Rich Text" icon="text">
+    - Bold, italic, lists
+    - Code blocks with syntax highlighting
+    - Links and images
+    - Markdown shortcuts
+  </Card>
+  <Card title="User Mentions" icon="at">
+    - Type @ to mention users
+    - Autocomplete suggestions
+    - Mentioned users get notifications
+  </Card>
+  <Card title="Edit & Delete" icon="pen">
+    - Edit your own comments
+    - Delete if needed
+    - Edit history tracked
+  </Card>
+  <Card title="Voting" icon="arrow-up">
+    - Upvote helpful comments
+    - Sort by vote count
+    - Identify best answers
+  </Card>
+</CardGroup>
+
+### Comment Moderation
+
+Moderators and admins can:
+
+- Delete inappropriate comments
+- Edit comments (with indicator)
+- Pin helpful comments
+- Mark as solution/best answer
+
+## Reactions
+
+Express emotions with emoji reactions:
+
+<Tabs>
+  <Tab title="Adding Reactions">
+    Click the reaction button on discussions:
+    1. Choose from emoji picker
+    2. Your reaction is added
+    3. Reaction count updates
+    4. Click again to remove
+  </Tab>
+  <Tab title="Viewing Reactions">
+    See who reacted:
+    - Hover over reaction to see users
+    - Grouped by emoji type
+    - Count displayed for each emoji
+  </Tab>
+  <Tab title="Common Uses">
+    - 👍 Agreement/support
+    - ❤️ Appreciation
+    - 🎉 Celebration
+    - 🤔 Thinking/unsure
+    - 👀 Following/interested
+  </Tab>
+</Tabs>
+
+## Access Control
+
+### Community Visibility
+
+<Accordion title="Public Communities">
+  - Visible to all organization members
+  - Anyone can view discussions
+  - Authenticated users can post
+  - Ideal for general discussion
+</Accordion>
+
+<Accordion title="Private Communities">
+  - Only visible to specific user groups
+  - Must have access to view
+  - Link communities to user groups
+  - Perfect for cohort discussions
+</Accordion>
+
+### Linking to User Groups
+
+<Steps>
+  <Step title="Community Settings">
+    Navigate to community settings
+  </Step>
+  <Step title="Access Tab">
+    Go to Access/Permissions section
+  </Step>
+  <Step title="Link Groups">
+    Select user groups to grant access
+  </Step>
+  <Step title="Set Permissions">
+    Choose permission levels:
+    - View discussions
+    - Create discussions
+    - Moderate content
+  </Step>
+</Steps>
+
+## Linking Communities to Courses
+
+Connect communities with courses for course-specific discussions:
+
+<CardGroup cols={2}>
+  <Card title="Course Forums" icon="book-bookmark">
+    - Dedicated discussion space per course
+    - Automatic access for enrolled students
+    - Course-specific labels
+  </Card>
+  <Card title="Q&A Support" icon="circle-question">
+    - Students ask questions about course content
+    - Instructors and peers provide answers
+    - Searchable knowledge base
+  </Card>
+</CardGroup>
+
+## Moderation Tools
+
+### Moderator Permissions
+
+Moderators can:
+
+<CardGroup cols={2}>
+  <Card title="Content Management" icon="shield">
+    - Edit any discussion
+    - Delete inappropriate content
+    - Lock/unlock discussions
+    - Pin important threads
+  </Card>
+  <Card title="User Actions" icon="user-shield">
+    - Warn users
+    - Remove disruptive comments
+    - Report to admins
+    - View user history
+  </Card>
+</CardGroup>
+
+### Moderation Best Practices
+
+<Warning>
+**Moderation Guidelines**
+- Establish clear community guidelines
+- Be consistent in enforcement
+- Explain moderation actions
+- Give warnings before removing content
+- Document moderation decisions
+</Warning>
+
+## Notification System
+
+Users receive notifications for:
+
+- Mentions in discussions or comments
+- Replies to their discussions
+- Comments on discussions they follow
+- Reactions to their content
+- Pinned/important announcements
+
+## Search & Discovery
+
+### Searching Discussions
+
+<CardGroup cols={2}>
+  <Card title="Text Search" icon="magnifying-glass">
+    Search discussion titles and content
+  </Card>
+  <Card title="Label Filter" icon="filter">
+    Find discussions by category
+  </Card>
+  <Card title="User Filter" icon="user">
+    View discussions by specific users
+  </Card>
+  <Card title="Date Range" icon="calendar">
+    Filter by creation date
+  </Card>
+</CardGroup>
+
+## Analytics
+
+Track community engagement:
+
+- Total discussions created
+- Active participants
+- Most upvoted discussions
+- Response time metrics
+- Popular labels/topics
+- Peak activity times
+
+## Best Practices
+
+<Info>
+**Community Engagement Tips**
+- Post welcome message for new members
+- Seed initial discussions
+- Respond promptly to questions
+- Recognize helpful contributors
+- Create weekly discussion themes
+- Pin FAQ and resources
+</Info>
+
+<Info>
+**Organizing Discussions**
+- Use descriptive discussion titles
+- Choose appropriate labels
+- Pin important/recurring topics
+- Archive resolved discussions
+- Create label guidelines
+</Info>
+
+<Warning>
+**Content Quality**
+- Establish community guidelines
+- Moderate spam and low-quality content
+- Encourage detailed questions
+- Reward quality answers
+- Maintain professional tone
+</Warning>
+
+## Integration with Courses
+
+Communities enhance course delivery:
+
+1. **Course Discussions**: Link community to course for Q&A
+2. **Peer Learning**: Students help each other
+3. **Office Hours**: Async instructor support
+4. **Project Feedback**: Share and review work
+5. **Announcements**: Course updates and news
+

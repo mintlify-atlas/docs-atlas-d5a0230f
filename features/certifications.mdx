@@ -1,0 +1,486 @@
+---
+title: 'Certifications'
+description: 'Course completion certificates with customization and verification'
+icon: 'certificate'
+---
+
+## Overview
+
+LearnHouse provides a certification system that allows you to issue verifiable certificates to learners who complete your courses. Certificates can be customized, tracked, and verified publicly.
+
+## Creating Certifications
+
+### Setting Up a Certification
+
+<Steps>
+  <Step title="Navigate to Course Settings">
+    Open the course for which you want to issue certificates
+  </Step>
+  <Step title="Go to Certifications Tab">
+    Click on "Certifications" in the course settings
+  </Step>
+  <Step title="Create Certification">
+    Click "New Certification" and configure:
+    - Certification name
+    - Description
+    - Completion criteria
+    - Certificate template
+  </Step>
+  <Step title="Save & Activate">
+    Save the certification and enable it for the course
+  </Step>
+</Steps>
+
+### Certification Properties
+
+<CardGroup cols={2}>
+  <Card title="Basic Information" icon="info-circle">
+    - Certification name
+    - Description
+    - Issuing organization
+    - Course association
+  </Card>
+  <Card title="Issuance Criteria" icon="check-circle">
+    - Course completion percentage
+    - Minimum quiz scores
+    - Required activities
+    - Manual approval option
+  </Card>
+  <Card title="Certificate Design" icon="palette">
+    - Template selection
+    - Brand colors
+    - Logo placement
+    - Custom text fields
+  </Card>
+  <Card title="Verification" icon="shield-check">
+    - Unique certificate ID
+    - QR code generation
+    - Public verification URL
+    - Blockchain option (Enterprise)
+  </Card>
+</CardGroup>
+
+## Certificate Templates
+
+### Default Templates
+
+LearnHouse provides several certificate templates:
+
+<Tabs>
+  <Tab title="Classic">
+    Traditional certificate design:
+    - Formal border
+    - Organization logo
+    - Recipient name prominently displayed
+    - Course name and completion date
+    - Signature placeholders
+  </Tab>
+  <Tab title="Modern">
+    Contemporary minimal design:
+    - Clean layout
+    - Bold typography
+    - Accent colors from branding
+    - Optional background pattern
+  </Tab>
+  <Tab title="Academic">
+    Academic-style certificate:
+    - Seal/emblem support
+    - Multiple signature lines
+    - Credit hours display
+    - Grade/score inclusion
+  </Tab>
+  <Tab title="Custom">
+    Upload your own template:
+    - HTML/CSS template
+    - Dynamic field placeholders
+    - Full design control
+    - Brand consistency
+  </Tab>
+</Tabs>
+
+### Template Variables
+
+Use dynamic placeholders in templates:
+
+```html
+<div class="certificate">
+  <h1>Certificate of Completion</h1>
+  <p>This certifies that</p>
+  <h2>{{recipient_name}}</h2>
+  <p>has successfully completed</p>
+  <h3>{{course_name}}</h3>
+  <p>on {{completion_date}}</p>
+  <p>Certificate ID: {{certificate_uuid}}</p>
+</div>
+```
+
+Available variables:
+- `{{recipient_name}}` - Learner's full name
+- `{{recipient_email}}` - Learner's email
+- `{{course_name}}` - Name of the course
+- `{{course_description}}` - Course description
+- `{{completion_date}}` - Date of completion
+- `{{certificate_uuid}}` - Unique certificate ID
+- `{{organization_name}}` - Issuing organization
+- `{{instructor_name}}` - Course instructor(s)
+- `{{score}}` - Final course score (if applicable)
+
+## Automatic Certificate Issuance
+
+### Completion Triggers
+
+Certificates can be issued automatically when:
+
+<CardGroup cols={2}>
+  <Card title="Course Completion" icon="flag-checkered">
+    - All required activities completed
+    - Progress reaches 100%
+    - Automatic detection
+  </Card>
+  <Card title="Quiz Requirements" icon="clipboard-question">
+    - Minimum score achieved
+    - All quizzes passed
+    - Specific quiz completion
+  </Card>
+  <Card title="Time-Based" icon="clock">
+    - Minimum time spent
+    - Course duration met
+    - Pacing requirements
+  </Card>
+  <Card title="Assignment Submission" icon="file-upload">
+    - Required assignments submitted
+    - Assignments graded
+    - Minimum grade achieved
+  </Card>
+</CardGroup>
+
+### Manual Issuance
+
+Instructors can manually issue certificates:
+
+<Steps>
+  <Step title="View Course Participants">
+    Navigate to course → Participants
+  </Step>
+  <Step title="Select Learner">
+    Choose the learner who should receive a certificate
+  </Step>
+  <Step title="Issue Certificate">
+    Click "Issue Certificate" button
+  </Step>
+  <Step title="Confirmation">
+    Learner receives notification and certificate becomes available
+  </Step>
+</Steps>
+
+## Viewing Certificates
+
+### Learner View
+
+Learners can access their certificates:
+
+<Tabs>
+  <Tab title="Course Page">
+    - Certificate appears after course completion
+    - "View Certificate" button visible
+    - Download options available
+  </Tab>
+  <Tab title="User Profile">
+    - All earned certificates listed
+    - Organized by date
+    - Share options
+    - Download as PDF
+  </Tab>
+  <Tab title="Certificate Page">
+    Individual certificate view:
+    - Full certificate display
+    - QR code for verification
+    - Share on social media
+    - Download/print options
+  </Tab>
+</Tabs>
+
+### Download Formats
+
+<CardGroup cols={2}>
+  <Card title="PDF" icon="file-pdf">
+    - High-resolution PDF
+    - Print-ready format
+    - Embedded fonts
+    - Vector graphics preserved
+  </Card>
+  <Card title="PNG Image" icon="image">
+    - Shareable image format
+    - Social media optimized
+    - Multiple resolution options
+  </Card>
+</CardGroup>
+
+## Certificate Verification
+
+### Public Verification
+
+Anyone can verify certificate authenticity:
+
+<Steps>
+  <Step title="Access Verification URL">
+    Go to: `yourorg.learnhouse.app/verify/certificate/{uuid}`
+  </Step>
+  <Step title="View Certificate Details">
+    Verification page shows:
+    - Certificate holder name
+    - Course completed
+    - Completion date
+    - Issuing organization
+    - Certificate status (active/revoked)
+  </Step>
+  <Step title="QR Code Scanning">
+    Scan QR code on certificate:
+    - Redirects to verification page
+    - Instant validation
+    - Mobile-friendly
+  </Step>
+</Steps>
+
+### Verification Features
+
+<CardGroup cols={2}>
+  <Card title="Unique ID" icon="fingerprint">
+    - Every certificate has unique UUID
+    - Cannot be duplicated
+    - Permanent record
+  </Card>
+  <Card title="QR Code" icon="qrcode">
+    - Embedded on certificate
+    - Links to verification page
+    - Instant validation
+  </Card>
+  <Card title="Public Registry" icon="database">
+    - Searchable certificate database
+    - Verify by name or ID
+    - Transparency and trust
+  </Card>
+  <Card title="Revocation" icon="ban">
+    - Revoke invalid certificates
+    - Revocation status displayed
+    - Audit trail maintained
+  </Card>
+</CardGroup>
+
+## Certificate Management
+
+### Viewing Issued Certificates
+
+Instructors and admins can:
+
+<Tabs>
+  <Tab title="By Course">
+    View all certificates for a course:
+    - Total certificates issued
+    - Issuance dates
+    - Recipient list
+    - Export data
+  </Tab>
+  <Tab title="By User">
+    See all certificates earned by a user:
+    - Course completion history
+    - Certificate timeline
+    - Individual achievement tracking
+  </Tab>
+  <Tab title="Organization-Wide">
+    All certificates across organization:
+    - Total issued
+    - Issuance trends
+    - Popular courses
+    - Analytics dashboard
+  </Tab>
+</Tabs>
+
+### Revoking Certificates
+
+<Warning>
+Revoke certificates in cases of:
+- Fraudulent completion
+- Course content violations
+- Incorrect issuance
+- Expired certifications
+</Warning>
+
+<Steps>
+  <Step title="Locate Certificate">
+    Find the certificate in the management interface
+  </Step>
+  <Step title="Revoke">
+    Click "Revoke" and provide reason
+  </Step>
+  <Step title="Notification">
+    User is notified of revocation (optional)
+  </Step>
+  <Step title="Verification Update">
+    Verification page shows "Revoked" status
+  </Step>
+</Steps>
+
+## Sharing Certificates
+
+### Social Media Integration
+
+Learners can share achievements:
+
+<CardGroup cols={2}>
+  <Card title="LinkedIn" icon="linkedin">
+    - Add to LinkedIn profile
+    - Certifications section
+    - Automatic credential fill
+    - Verification link included
+  </Card>
+  <Card title="Twitter" icon="twitter">
+    - Tweet accomplishment
+    - Certificate preview image
+    - Course and org hashtags
+  </Card>
+  <Card title="Facebook" icon="facebook">
+    - Share to timeline
+    - Rich preview card
+    - Verification link
+  </Card>
+  <Card title="Email" icon="envelope">
+    - Email certificate to others
+    - PDF attachment option
+    - Verification instructions
+  </Card>
+</CardGroup>
+
+### Embeddable Badges
+
+Embed certificates on websites:
+
+```html
+<div class="learnhouse-certificate" 
+     data-uuid="certificate-uuid-here"
+     data-verify="true">
+</div>
+<script src="https://yourorg.learnhouse.app/embed.js"></script>
+```
+
+## Customization Options
+
+### Branding
+
+<Accordion title="Logo Placement">
+  - Header logo
+  - Footer logo
+  - Watermark
+  - Multiple logo support (co-branding)
+</Accordion>
+
+<Accordion title="Colors">
+  - Primary brand color
+  - Secondary accent color
+  - Border colors
+  - Text colors
+  - Background options
+</Accordion>
+
+<Accordion title="Typography">
+  - Custom fonts (web fonts)
+  - Font sizes
+  - Font weights
+  - Text alignment
+</Accordion>
+
+<Accordion title="Signatures">
+  - Instructor signature
+  - Organization representative
+  - Multiple signatures
+  - Digital signature images
+</Accordion>
+
+## Analytics
+
+Track certification metrics:
+
+<CardGroup cols={2}>
+  <Card title="Issuance Stats" icon="chart-line">
+    - Total certificates issued
+    - Issuance rate over time
+    - Completion rate trends
+    - Peak issuance periods
+  </Card>
+  <Card title="Verification Stats" icon="eye">
+    - Verification page views
+    - Most verified certificates
+    - Verification sources
+    - Geographic distribution
+  </Card>
+  <Card title="Share Stats" icon="share-nodes">
+    - Social media shares
+    - Platform breakdown
+    - Share engagement
+    - Referral traffic
+  </Card>
+  <Card title="Download Stats" icon="download">
+    - Total downloads
+    - Format preferences (PDF vs PNG)
+    - Download trends
+    - Re-download rate
+  </Card>
+</CardGroup>
+
+## Best Practices
+
+<Info>
+**Certificate Design Tips**
+- Keep design professional and clean
+- Ensure text is readable at all sizes
+- Include all essential information
+- Test print quality before mass issuance
+- Use high-resolution logos
+- Maintain brand consistency
+</Info>
+
+<Warning>
+**Verification & Security**
+- Always include unique certificate ID
+- Add QR codes for easy verification
+- Regularly audit issued certificates
+- Revoke fraudulent certificates promptly
+- Educate recipients about verification
+- Keep verification page accessible
+</Warning>
+
+<Info>
+**Issuance Guidelines**
+- Set clear completion criteria
+- Automate when possible
+- Send notification emails
+- Provide download instructions
+- Explain verification process
+- Encourage social sharing
+</Info>
+
+## Advanced Features (Enterprise)
+
+<CardGroup cols={2}>
+  <Card title="Blockchain Verification" icon="link">
+    - Immutable certificate records
+    - Blockchain-backed verification
+    - Permanent proof of completion
+  </Card>
+  <Card title="Custom Fields" icon="sliders">
+    - Additional certificate metadata
+    - Custom achievement levels
+    - Course-specific credentials
+  </Card>
+  <Card title="Expiring Certificates" icon="calendar-xmark">
+    - Set expiration dates
+    - Renewal workflows
+    - Continuing education tracking
+  </Card>
+  <Card title="Batch Issuance" icon="layer-group">
+    - Issue to multiple users at once
+    - CSV import for bulk issuance
+    - Automated batch processing
+  </Card>
+</CardGroup>
+

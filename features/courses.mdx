@@ -1,0 +1,276 @@
+---
+title: 'Courses'
+description: 'Create and manage courses with a powerful blocks-based editor, chapters, and activities'
+icon: 'book-open'
+---
+
+## Overview
+
+LearnHouse provides a comprehensive course creation system with a notion-like blocks-based editor, structured chapters, and various activity types. Courses are the primary content delivery mechanism in LearnHouse.
+
+## Creating a Course
+
+<Steps>
+  <Step title="Navigate to Courses">
+    From your organization dashboard, click on the "Courses" section in the main navigation.
+  </Step>
+  <Step title="Click New Course">
+    Select the "New Course" button to open the course creation modal.
+  </Step>
+  <Step title="Choose Creation Method">
+    You can create a course using:
+    - **Manual Creation**: Build your course from scratch
+    - **AI-Powered Creation**: Use LearnHouse AI to generate course structure and content
+    - **Import**: Import courses from LearnHouse export packages or SCORM
+  </Step>
+  <Step title="Fill Course Details">
+    Provide basic information:
+    - Course name
+    - Description
+    - Learning objectives
+    - Tags for discoverability
+    - Thumbnail (image or video)
+  </Step>
+</Steps>
+
+## Course Structure
+
+### Chapters
+
+Chapters organize your course content into logical sections. Each course can have multiple chapters:
+
+<CardGroup cols={2}>
+  <Card title="Create Chapters" icon="folder-plus">
+    Organize content into logical sections with drag-and-drop ordering
+  </Card>
+  <Card title="Chapter Metadata" icon="info-circle">
+    Each chapter has a name, description, and custom ordering within the course
+  </Card>
+</CardGroup>
+
+### Activities
+
+Activities are the individual learning units within chapters. LearnHouse supports multiple activity types:
+
+<Tabs>
+  <Tab title="Dynamic Pages">
+    Rich content pages with the blocks-based editor supporting:
+    - Text formatting (headings, paragraphs, lists)
+    - Images, videos, and PDFs
+    - Code blocks with syntax highlighting
+    - Quizzes and flip cards
+    - Math equations
+    - Callouts (info, warning)
+    - Embedded content
+    - User mentions
+    - Web previews
+  </Tab>
+  <Tab title="Video Activities">
+    Upload video files or embed external videos from:
+    - YouTube
+    - Vimeo
+    - Direct video uploads with automatic processing
+  </Tab>
+  <Tab title="Document Activities">
+    Upload PDF documents for learners to view and download
+  </Tab>
+  <Tab title="SCORM Activities">
+    Import and deliver SCORM-compliant e-learning packages (Enterprise Edition)
+  </Tab>
+</Tabs>
+
+## Blocks-Based Editor
+
+The course content editor provides a powerful, flexible editing experience:
+
+### Available Blocks
+
+<CardGroup cols={2}>
+  <Card title="Text Blocks" icon="text">
+    - Paragraphs
+    - Headings (H1-H6)
+    - Bullet lists
+    - Ordered lists
+    - Code blocks
+  </Card>
+  <Card title="Media Blocks" icon="image">
+    - Images with captions
+    - Videos (embedded or uploaded)
+    - PDFs
+    - Web embeds
+  </Card>
+  <Card title="Interactive Blocks" icon="puzzle-piece">
+    - Quizzes with multiple choice
+    - Flip cards for memorization
+    - Scenarios
+    - Buttons and badges
+  </Card>
+  <Card title="Special Blocks" icon="magic">
+    - Math equations (LaTeX)
+    - Callouts (info/warning)
+    - Tables
+    - Horizontal rules
+    - User mentions
+  </Card>
+</CardGroup>
+
+### Magic Blocks (AI-Powered)
+
+Magic Blocks use AI to generate content on demand:
+
+<Steps>
+  <Step title="Add a Block">
+    Click the "+" icon and select "Magic Block" or type "/magic"
+  </Step>
+  <Step title="Describe Content">
+    Tell the AI what content you want to generate (e.g., "Create a comparison table of Python vs JavaScript")
+  </Step>
+  <Step title="Review & Iterate">
+    The AI generates HTML content. You can refine it by providing additional instructions
+  </Step>
+  <Step title="Insert Content">
+    Once satisfied, insert the generated content into your activity
+  </Step>
+</Steps>
+
+<Info>
+Magic Blocks use AI credits. The AI model used depends on your organization's plan:
+- **Standard/Free**: gemini-2.5-flash-lite
+- **Pro/Enterprise**: gemini-3-flash-preview
+</Info>
+
+## Course Settings
+
+### Visibility & Publishing
+
+<Accordion title="Public vs Private Courses">
+  - **Public Courses**: Visible to all users in your organization and can be accessed without authentication
+  - **Private Courses**: Only visible to specific user groups or users with explicit access
+  - **Published Status**: Courses can be in draft (unpublished) or published state
+</Accordion>
+
+<Accordion title="Access Control">
+  Link courses to user groups to control who can access them:
+  1. Navigate to course settings
+  2. Go to "Access" tab
+  3. Link user groups with read/write permissions
+  4. Users in those groups automatically gain access
+</Accordion>
+
+<Accordion title="Open to Contributors">
+  Enable community contributions:
+  - Allow users to apply as course contributors
+  - Review and approve contributor applications
+  - Contributors can help create and maintain course content
+</Accordion>
+
+### Course Updates
+
+Keep learners informed about course changes:
+
+```typescript
+// Course updates are announcements visible to enrolled learners
+{
+  "title": "New Chapter Added",
+  "content": "We've added a new chapter on advanced topics...",
+  "creation_date": "2024-03-15"
+}
+```
+
+## Course Management
+
+### Versioning
+
+Activities support automatic versioning:
+
+- Every significant edit creates a new version
+- View version history to see all changes
+- Restore previous versions when needed
+- Compare versions side-by-side
+
+### Cloning Courses
+
+Quickly duplicate courses:
+
+<Steps>
+  <Step title="Select Course">
+    Navigate to the course you want to clone
+  </Step>
+  <Step title="Clone Action">
+    Click the "Clone" button in course settings
+  </Step>
+  <Step title="Automatic Copy">
+    A complete copy is created including:
+    - All chapters and activities
+    - Blocks and content
+    - Media files (thumbnails, videos, PDFs)
+    - The cloned course is set to private by default
+  </Step>
+</Steps>
+
+### Import & Export
+
+<Tabs>
+  <Tab title="Export">
+    Export courses as `.zip` packages:
+    - Single course export
+    - Batch export (up to 20 courses)
+    - Includes all content, files, and metadata
+    - Can be imported to any LearnHouse instance
+  </Tab>
+  <Tab title="Import">
+    Import courses from exported packages:
+    1. Upload the `.zip` file
+    2. Review the package contents
+    3. Select which courses to import
+    4. Optional: Add name prefix, set as private/unpublished
+    5. Courses are created with all content preserved
+  </Tab>
+</Tabs>
+
+## Course Analytics
+
+Track course performance:
+
+- View enrollment numbers
+- Monitor completion rates
+- Track activity engagement
+- Analyze user progress through chapters
+
+## SEO & Metadata
+
+Optimize course discoverability:
+
+<CardGroup cols={2}>
+  <Card title="Tags" icon="tags">
+    Add relevant tags to help users discover your course
+  </Card>
+  <Card title="Learning Objectives" icon="bullseye">
+    Clearly state what learners will achieve
+  </Card>
+  <Card title="Course Description" icon="align-left">
+    Write compelling descriptions that appear in search results
+  </Card>
+  <Card title="Thumbnails" icon="image">
+    Use high-quality images or videos to attract learners
+  </Card>
+</CardGroup>
+
+## Best Practices
+
+<Warning>
+**Content Organization**
+- Break courses into digestible chapters (5-7 chapters ideal)
+- Keep activities focused on single learning objectives
+- Use consistent naming conventions
+- Order activities logically from beginner to advanced
+</Warning>
+
+<Info>
+**Engagement Tips**
+- Mix different activity types (videos, text, quizzes)
+- Use interactive blocks to maintain engagement
+- Add regular quizzes to reinforce learning
+- Include real-world examples and scenarios
+</Info>
+

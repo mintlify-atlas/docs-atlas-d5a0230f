@@ -1,0 +1,179 @@
+---
+title: "Create Course"
+api: "POST /api/v1/courses"
+description: "Create a new course"
+---
+
+## Authentication
+
+Requires authentication and appropriate permissions in the organization.
+
+## Request Body
+
+This endpoint accepts `multipart/form-data` to support file uploads for thumbnails.
+
+<ParamField body="org_id" type="integer" required>
+  Organization ID where the course will be created
+</ParamField>
+
+<ParamField body="name" type="string" required>
+  Course name
+</ParamField>
+
+<ParamField body="description" type="string" required>
+  Brief course description
+</ParamField>
+
+<ParamField body="public" type="boolean" required>
+  Whether the course is publicly accessible
+</ParamField>
+
+<ParamField body="about" type="string">
+  Detailed course information
+</ParamField>
+
+<ParamField body="learnings" type="string">
+  What students will learn (comma-separated or formatted text)
+</ParamField>
+
+<ParamField body="tags" type="string">
+  Course tags for categorization (comma-separated)
+</ParamField>
+
+<ParamField body="thumbnail_type" type="string" default="image">
+  Type of thumbnail: `image`, `video`, or `both`
+</ParamField>
+
+<ParamField body="thumbnail" type="file">
+  Thumbnail image or video file
+</ParamField>
+
+## Response
+
+<ResponseField name="id" type="integer">
+  Course ID
+</ResponseField>
+
+<ResponseField name="course_uuid" type="string">
+  Course UUID
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  Course name
+</ResponseField>
+
+<ResponseField name="description" type="string">
+  Course description
+</ResponseField>
+
+<ResponseField name="about" type="string">
+  Detailed course information
+</ResponseField>
+
+<ResponseField name="learnings" type="string">
+  What students will learn
+</ResponseField>
+
+<ResponseField name="tags" type="string">
+  Course tags
+</ResponseField>
+
+<ResponseField name="org_id" type="integer">
+  Organization ID
+</ResponseField>
+
+<ResponseField name="public" type="boolean">
+  Public accessibility
+</ResponseField>
+
+<ResponseField name="published" type="boolean">
+  Publication status (defaults to false for new courses)
+</ResponseField>
+
+<ResponseField name="open_to_contributors" type="boolean">
+  Contributor acceptance status
+</ResponseField>
+
+<ResponseField name="thumbnail_type" type="string">
+  Thumbnail type
+</ResponseField>
+
+<ResponseField name="thumbnail_image" type="string">
+  URL to thumbnail image
+</ResponseField>
+
+<ResponseField name="thumbnail_video" type="string">
+  URL to thumbnail video
+</ResponseField>
+
+<ResponseField name="authors" type="array">
+  Course authors (creator is automatically added)
+</ResponseField>
+
+<ResponseField name="seo" type="object">
+  SEO configuration
+</ResponseField>
+
+<ResponseField name="creation_date" type="string">
+  ISO timestamp of creation
+</ResponseField>
+
+<ResponseField name="update_date" type="string">
+  ISO timestamp of last update
+</ResponseField>
+
+<RequestExample>
+```bash cURL
+curl -X POST "https://your-instance.com/api/v1/courses" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -F "org_id=1" \
+  -F "name=Introduction to Python" \
+  -F "description=Learn Python programming from scratch" \
+  -F "public=true" \
+  -F "about=This comprehensive course covers Python fundamentals..." \
+  -F "learnings=Variables, Functions, OOP, Web Development" \
+  -F "tags=python,programming,beginner" \
+  -F "thumbnail_type=image" \
+  -F "thumbnail=@/path/to/thumbnail.jpg"
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+{
+  "id": 1,
+  "course_uuid": "course_abc123",
+  "name": "Introduction to Python",
+  "description": "Learn Python programming from scratch",
+  "about": "This comprehensive course covers Python fundamentals...",
+  "learnings": "Variables, Functions, OOP, Web Development",
+  "tags": "python,programming,beginner",
+  "org_id": 1,
+  "public": true,
+  "published": false,
+  "open_to_contributors": false,
+  "thumbnail_type": "image",
+  "thumbnail_image": "https://example.com/uploads/course_abc123_thumb.jpg",
+  "thumbnail_video": "",
+  "authors": [
+    {
+      "user": {
+        "id": 123,
+        "user_uuid": "user_xyz789",
+        "username": "instructor",
+        "first_name": "Jane",
+        "last_name": "Smith"
+      },
+      "authorship": "CREATOR",
+      "authorship_status": "ACTIVE",
+      "creation_date": "2024-03-03T10:00:00Z",
+      "update_date": "2024-03-03T10:00:00Z"
+    }
+  ],
+  "seo": null,
+  "creation_date": "2024-03-03T10:00:00Z",
+  "update_date": "2024-03-03T10:00:00Z"
+}
+```
+</ResponseExample>
+

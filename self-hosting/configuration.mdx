@@ -1,0 +1,483 @@
+---
+title: Configuration
+description: Configuration overview and best practices for LearnHouse
+---
+
+## Configuration Files
+
+LearnHouse uses multiple configuration files:
+
+- **`.env`**: Environment variables (secrets, API keys, connection strings)
+- **`docker-compose.yml`**: Container orchestration and service definitions
+- **`learnhouse.config.json`**: CLI metadata (created by setup wizard)
+- **Proxy configuration**: `Caddyfile` (Auto SSL) or `nginx.prod.conf` (manual)
+
+## Environment Variables
+
+All runtime configuration is managed through environment variables in the `.env` file. The CLI setup wizard generates this file automatically with secure defaults.
+
+### Configuration Categories
+
+Environment variables are organized into functional groups:
+
+<AccordionGroup>
+  <Accordion title="Domain & Hosting">
+    - `LEARNHOUSE_DOMAIN`: Your domain with optional port
+    - `HTTP_PORT`: External HTTP/HTTPS port (default: 80 or 443)
+    - `NEXT_PUBLIC_LEARNHOUSE_HTTPS`: Enable HTTPS URLs
+  </Accordion>
+
+  <Accordion title="Security">
+    - `LEARNHOUSE_AUTH_JWT_SECRET_KEY`: JWT signing key
+    - `NEXTAUTH_SECRET`: NextAuth session encryption key
+    - `LEARNHOUSE_INITIAL_ADMIN_EMAIL`: Initial admin email
+    - `LEARNHOUSE_INITIAL_ADMIN_PASSWORD`: Initial admin password
+  </Accordion>
+
+  <Accordion title="Database">
+    - `LEARNHOUSE_SQL_CONNECTION_STRING`: PostgreSQL connection
+    - `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`: Docker PostgreSQL settings
+  </Accordion>
+
+  <Accordion title="Redis">
+    - `LEARNHOUSE_REDIS_CONNECTION_STRING`: Redis connection
+    - `LEARNHOUSE_REDIS_URL`: Alternative Redis URL format
+  </Accordion>
+
+  <Accordion title="Frontend">
+    - `NEXT_PUBLIC_LEARNHOUSE_API_URL`: API endpoint URL
+    - `NEXT_PUBLIC_LEARNHOUSE_BACKEND_URL`: Backend base URL
+    - `NEXT_PUBLIC_LEARNHOUSE_DOMAIN`: Frontend domain
+    - `NEXT_PUBLIC_COLLAB_URL`: WebSocket collaboration URL
+  </Accordion>
+
+  <Accordion title="AI Features">
+    - `LEARNHOUSE_IS_AI_ENABLED`: Enable/disable AI features
+    - `LEARNHOUSE_GEMINI_API_KEY`: Google Gemini API key
+  </Accordion>
+
+  <Accordion title="Email">
+    - `LEARNHOUSE_EMAIL_PROVIDER`: Email provider (`resend` or `smtp`)
+    - `LEARNHOUSE_SYSTEM_EMAIL_ADDRESS`: From address
+    - `LEARNHOUSE_RESEND_API_KEY`: Resend API key
+    - `LEARNHOUSE_SMTP_*`: SMTP configuration
+  </Accordion>
+
+  <Accordion title="Storage">
+    - `LEARNHOUSE_CONTENT_DELIVERY_TYPE`: Storage backend (`filesystem` or `s3api`)
+    - `LEARNHOUSE_S3_API_BUCKET_NAME`: S3 bucket name
+    - `LEARNHOUSE_S3_API_ENDPOINT_URL`: S3 endpoint (optional)
+  </Accordion>
+
+  <Accordion title="OAuth">
+    - `LEARNHOUSE_GOOGLE_CLIENT_ID`: Google OAuth client ID
+    - `LEARNHOUSE_GOOGLE_CLIENT_SECRET`: Google OAuth secret
+  </Accordion>
+
+  <Accordion title="Other Integrations">
+    - `NEXT_PUBLIC_UNSPLASH_ACCESS_KEY`: Unsplash API key
+    - `COLLAB_INTERNAL_KEY`: Collaboration service internal authentication
+  </Accordion>
+</AccordionGroup>
+
+For a complete reference with descriptions and examples, see [Environment Variables](/self-hosting/environment-variables).
+
+## Configuration Management
+
+### Viewing Current Configuration
+
+Use the CLI to view your deployment configuration:
+
+```bash
+npx learnhouse config
+```
+
+Output example:
+```
+Version:       1.0.0
+Created:       2024-03-15T10:30:00Z
+Directory:     /home/user/learnhouse
+URL:           https://learn.example.com
+Org slug:      acme
+
+Full config: /home/user/learnhouse/learnhouse.config.json
+Environment: /home/user/learnhouse/.env (contains secrets)
+```
+
+### Modifying Configuration
+
+<Steps>
+  <Step title="Edit .env file">
+    Modify environment variables directly:
+
+    ```bash
+    cd /path/to/learnhouse
+    nano .env
+    ```
+  </Step>
+
+  <Step title="Restart services">
+    Changes to `.env` require a service restart:
+
+    ```bash
+    npx learnhouse stop
+    npx learnhouse start
+    ```
+
+    Or with Docker Compose:
+
+    ```bash
+    docker compose down
+    docker compose up -d
+    ```
+  </Step>
+
+  <Step title="Verify changes">
+    Check that services started correctly:
+
+    ```bash
+    npx learnhouse logs
+    docker compose ps
+    ```
+  </Step>
+</Steps>
+
+<Warning>
+Always backup your `.env` file before making changes. Invalid configuration can prevent services from starting.
+</Warning>
+
+## Docker Compose Configuration
+
+The `docker-compose.yml` file defines your deployment architecture. The CLI generates this file with appropriate service definitions based on your setup choices.
+
+### Service Architecture
+
+A typical LearnHouse deployment includes:
+
+- **learnhouse-app**: Main application (API + Web frontend)
+- **learnhouse-collab**: Real-time collaboration service
+- **nginx** or **caddy**: Reverse proxy
+- **db**: PostgreSQL database (optional, if using local DB)
+- **redis**: Redis cache (optional, if using local Redis)
+
+### Resource Limits
+
+Set memory limits for containers:
+
+```bash
+npx learnhouse deployments
+```
+
+Select "Set resource limits" and specify memory for each service:
+
+```
+Memory limit for learnhouse-app: 1g
+Memory limit for db: 512m
+Memory limit for redis: 256m
+```
+
+This modifies `docker-compose.yml` to add:
+
+```yaml
+services:
+  learnhouse-app:
+    mem_limit: 1g
+  db:
+    mem_limit: 512m
+  redis:
+    mem_limit: 256m
+```
+
+### Custom Docker Compose
+
+You can manually edit `docker-compose.yml` for advanced configurations:
+
+```yaml
+services:
+  learnhouse-app:
+    # Add custom volume mounts
+    volumes:
+      - ./custom-data:/app/data
+    
+    # Add custom environment variables
+    environment:
+      - CUSTOM_VAR=value
+    
+    # Configure restart policy
+    restart: always
+    
+    # Set resource limits
+    mem_limit: 2g
+    cpus: 1.5
+```
+
+<Note>
+Manual changes to `docker-compose.yml` may be overwritten if you re-run `npx learnhouse setup`. Back up your customizations.
+</Note>
+
+## Proxy Configuration
+
+### Auto SSL (Caddy)
+
+If you enabled Auto SSL, the setup wizard creates `extra/Caddyfile`:
+
+```caddy
+{$LEARNHOUSE_DOMAIN} {
+    reverse_proxy learnhouse-app:3000
+}
+```
+
+Caddy automatically:
+- Obtains Let's Encrypt certificates
+- Renews certificates before expiry
+- Redirects HTTP to HTTPS
+- Configures secure TLS settings
+
+Customize Caddyfile for advanced scenarios:
+
+```caddy
+learn.example.com {
+    # Add custom headers
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Frame-Options "SAMEORIGIN"
+        X-Content-Type-Options "nosniff"
+    }
+    
+    # Rate limiting
+    rate_limit {
+        zone dynamic {
+            key {remote_host}
+            events 100
+            window 1m
+        }
+    }
+    
+    reverse_proxy learnhouse-app:3000
+}
+```
+
+### Manual Proxy (Nginx)
+
+If you chose manual SSL or HTTP, the wizard creates `extra/nginx.prod.conf`:
+
+```nginx
+server {
+    listen 80;
+    server_name _;
+
+    location / {
+        proxy_pass http://learnhouse-app:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_cache_bypass $http_upgrade;
+    }
+}
+```
+
+For HTTPS with nginx, you need to:
+
+1. Obtain SSL certificates (e.g., from Let's Encrypt)
+2. Mount certificate files in `docker-compose.yml`
+3. Configure nginx SSL settings
+
+Example HTTPS nginx configuration:
+
+```nginx
+server {
+    listen 443 ssl http2;
+    server_name learn.example.com;
+
+    ssl_certificate /etc/nginx/ssl/fullchain.pem;
+    ssl_certificate_key /etc/nginx/ssl/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers HIGH:!aNULL:!MD5;
+
+    location / {
+        proxy_pass http://learnhouse-app:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_cache_bypass $http_upgrade;
+    }
+}
+
+server {
+    listen 80;
+    server_name learn.example.com;
+    return 301 https://$server_name$request_uri;
+}
+```
+
+## Best Practices
+
+### Security
+
+<CardGroup cols={2}>
+  <Card title="Protect .env" icon="shield">
+    Set restrictive permissions:
+    ```bash
+    chmod 600 .env
+    ```
+    Never commit to version control.
+  </Card>
+
+  <Card title="Strong Secrets" icon="key">
+    Use cryptographically secure random values for:
+    - `LEARNHOUSE_AUTH_JWT_SECRET_KEY`
+    - `NEXTAUTH_SECRET`
+    - `POSTGRES_PASSWORD`
+    
+    Generate with:
+    ```bash
+    openssl rand -base64 32
+    ```
+  </Card>
+
+  <Card title="HTTPS Only" icon="lock">
+    Always use HTTPS in production:
+    - Enable Auto SSL with Caddy (easiest)
+    - Or configure manual SSL certificates
+  </Card>
+
+  <Card title="Update Regularly" icon="arrow-up">
+    Keep LearnHouse updated:
+    ```bash
+    npx learnhouse update
+    ```
+    Subscribe to release notifications.
+  </Card>
+</CardGroup>
+
+### Performance
+
+- **Resource Limits**: Set appropriate memory limits to prevent OOM issues
+- **External Services**: Use managed PostgreSQL and Redis for production
+- **Content Delivery**: Configure S3 for media storage instead of filesystem
+- **Monitoring**: Use `docker stats` or monitoring tools to track resource usage
+
+### Reliability
+
+- **Restart Policy**: Ensure `restart: unless-stopped` in docker-compose.yml
+- **Health Checks**: Don't disable health checks (defined in docker-compose.yml)
+- **Backups**: Schedule regular database backups with `npx learnhouse backup`
+- **High Availability**: Consider multiple app instances behind a load balancer
+
+### Development vs Production
+
+Use environment-specific configuration:
+
+| Setting | Development | Production |
+|---------|-------------|------------|
+| `LEARNHOUSE_DEVELOPMENT_MODE` | `true` | `false` |
+| `LEARNHOUSE_DOMAIN` | `localhost` | `learn.example.com` |
+| `NEXT_PUBLIC_LEARNHOUSE_HTTPS` | `false` | `true` |
+| Database | Local Docker | Managed service |
+| SSL | Disabled | Auto SSL or manual |
+| Resource limits | Minimal | Set limits |
+
+## Common Configuration Scenarios
+
+### Using External Database
+
+Edit `.env`:
+
+```bash
+LEARNHOUSE_SQL_CONNECTION_STRING=postgresql://user:password@db.example.com:5432/learnhouse
+```
+
+Remove or comment out the `db` service in `docker-compose.yml`.
+
+### Using External Redis
+
+Edit `.env`:
+
+```bash
+LEARNHOUSE_REDIS_CONNECTION_STRING=redis://redis.example.com:6379/0
+LEARNHOUSE_REDIS_URL=redis://redis.example.com:6379
+```
+
+Remove or comment out the `redis` service in `docker-compose.yml`.
+
+### Enabling AI Features
+
+Edit `.env`:
+
+```bash
+LEARNHOUSE_IS_AI_ENABLED=true
+LEARNHOUSE_GEMINI_API_KEY=your_gemini_api_key_here
+```
+
+Restart services to apply.
+
+### Configuring Email (Resend)
+
+Edit `.env`:
+
+```bash
+LEARNHOUSE_EMAIL_PROVIDER=resend
+LEARNHOUSE_RESEND_API_KEY=re_your_api_key
+LEARNHOUSE_SYSTEM_EMAIL_ADDRESS=noreply@example.com
+```
+
+### Configuring Email (SMTP)
+
+Edit `.env`:
+
+```bash
+LEARNHOUSE_EMAIL_PROVIDER=smtp
+LEARNHOUSE_SMTP_HOST=smtp.gmail.com
+LEARNHOUSE_SMTP_PORT=587
+LEARNHOUSE_SMTP_USERNAME=your-email@gmail.com
+LEARNHOUSE_SMTP_PASSWORD=your-app-password
+LEARNHOUSE_SMTP_USE_TLS=True
+LEARNHOUSE_SYSTEM_EMAIL_ADDRESS=noreply@example.com
+```
+
+### Enabling S3 Storage
+
+Edit `.env`:
+
+```bash
+LEARNHOUSE_CONTENT_DELIVERY_TYPE=s3api
+LEARNHOUSE_S3_API_BUCKET_NAME=my-learnhouse-bucket
+# Optional: for S3-compatible services (DigitalOcean, MinIO, etc.)
+LEARNHOUSE_S3_API_ENDPOINT_URL=https://nyc3.digitaloceanspaces.com
+```
+
+Ensure your S3 bucket is configured with appropriate CORS and access policies.
+
+### Google OAuth
+
+Edit `.env`:
+
+```bash
+LEARNHOUSE_GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
+LEARNHOUSE_GOOGLE_CLIENT_SECRET=your-client-secret
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Environment Variables" icon="code" href="/self-hosting/environment-variables">
+    Complete environment variable reference
+  </Card>
+
+  <Card title="CLI Reference" icon="terminal" href="/self-hosting/cli-reference">
+    Learn all CLI commands
+  </Card>
+
+  <Card title="Docker Compose" icon="docker" href="/self-hosting/docker-compose">
+    Deep dive into Docker Compose setup
+  </Card>
+
+  <Card title="Deployment" icon="rocket" href="/self-hosting/deployment">
+    Production deployment guide
+  </Card>
+</CardGroup>

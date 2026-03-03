@@ -1,0 +1,140 @@
+---
+title: "List Organizations"
+api: "GET /api/v1/orgs/user/page/{page}/limit/{limit}"
+description: "Get organizations by page and limit for the current authenticated user"
+---
+
+## Authentication
+
+Requires authentication. API tokens cannot access organization endpoints.
+
+## Path Parameters
+
+<ParamField path="page" type="integer" required>
+  Page number for pagination
+</ParamField>
+
+<ParamField path="limit" type="integer" required>
+  Number of organizations to return per page
+</ParamField>
+
+## Response
+
+<ResponseField name="organizations" type="array">
+  Array of organization objects
+  
+  <Expandable title="Organization Object">
+    <ResponseField name="id" type="integer">
+      Unique identifier for the organization
+    </ResponseField>
+    
+    <ResponseField name="org_uuid" type="string">
+      UUID of the organization
+    </ResponseField>
+    
+    <ResponseField name="name" type="string">
+      Organization name
+    </ResponseField>
+    
+    <ResponseField name="description" type="string">
+      Organization description
+    </ResponseField>
+    
+    <ResponseField name="about" type="string">
+      Detailed information about the organization
+    </ResponseField>
+    
+    <ResponseField name="slug" type="string">
+      URL-friendly identifier for the organization
+    </ResponseField>
+    
+    <ResponseField name="email" type="string">
+      Contact email for the organization
+    </ResponseField>
+    
+    <ResponseField name="logo_image" type="string">
+      URL to the organization's logo image
+    </ResponseField>
+    
+    <ResponseField name="thumbnail_image" type="string">
+      URL to the organization's thumbnail image
+    </ResponseField>
+    
+    <ResponseField name="explore" type="boolean">
+      Whether the organization is visible in explore section
+    </ResponseField>
+    
+    <ResponseField name="label" type="string">
+      Display label for the organization
+    </ResponseField>
+    
+    <ResponseField name="socials" type="object">
+      Social media links for the organization
+    </ResponseField>
+    
+    <ResponseField name="links" type="object">
+      Additional links associated with the organization
+    </ResponseField>
+    
+    <ResponseField name="scripts" type="object">
+      Custom scripts configuration
+    </ResponseField>
+    
+    <ResponseField name="previews" type="object">
+      Preview configurations
+    </ResponseField>
+    
+    <ResponseField name="config" type="object">
+      Organization configuration settings
+    </ResponseField>
+    
+    <ResponseField name="creation_date" type="string">
+      ISO timestamp of when the organization was created
+    </ResponseField>
+    
+    <ResponseField name="update_date" type="string">
+      ISO timestamp of when the organization was last updated
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<RequestExample>
+```bash cURL
+curl -X GET "https://your-instance.com/api/v1/orgs/user/page/1/limit/10" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+[
+  {
+    "id": 1,
+    "org_uuid": "org_abc123",
+    "name": "LearnHouse Academy",
+    "description": "Professional learning platform",
+    "about": "We provide high-quality courses for professionals",
+    "slug": "learnhouse-academy",
+    "email": "contact@learnhouse.academy",
+    "logo_image": "https://example.com/logo.png",
+    "thumbnail_image": "https://example.com/thumb.png",
+    "explore": true,
+    "label": "Academy",
+    "socials": {
+      "twitter": "@learnhouse",
+      "linkedin": "learnhouse"
+    },
+    "links": {},
+    "scripts": {},
+    "previews": {},
+    "config": {
+      "ai_enabled": true,
+      "courses_enabled": true
+    },
+    "creation_date": "2024-01-15T10:00:00Z",
+    "update_date": "2024-03-01T14:30:00Z"
+  }
+]
+```
+</ResponseExample>
+

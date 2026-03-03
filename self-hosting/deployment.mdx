@@ -1,0 +1,407 @@
+---
+title: Production Deployment
+description: Deploy LearnHouse to production using Docker Compose and the CLI setup wizard
+---
+
+## Overview
+
+LearnHouse can be deployed to production using Docker Compose. The official LearnHouse CLI provides an interactive setup wizard that generates all required configuration files and manages your deployment.
+
+## Prerequisites
+
+Before deploying LearnHouse, ensure you have:
+
+- **Docker** (v24.0 or later) and **Docker Compose v2**
+- A domain name (optional, can use `localhost` for testing)
+- At least **2GB RAM** and **10GB disk space**
+- **Port 80** (HTTP) or **443** (HTTPS) available
+
+## Quick Start with CLI
+
+The fastest way to deploy LearnHouse is using the official CLI setup wizard:
+
+<Steps>
+  <Step title="Run the setup wizard">
+    Execute the setup command to start the interactive configuration:
+
+    ```bash
+    npx learnhouse setup
+    ```
+
+    The wizard will guide you through:
+    - Installation directory selection
+    - Domain and SSL configuration
+    - Database and Redis setup (local or external)
+    - Organization details
+    - Admin account creation
+    - Optional features (AI, email, S3, OAuth)
+  </Step>
+
+  <Step title="Choose release channel">
+    Select your preferred release channel:
+
+    - **Stable** (recommended): Uses versioned releases or `:latest` tag
+    - **Dev**: Uses the latest development build (`:dev` tag)
+  </Step>
+
+  <Step title="Configure domain and SSL">
+    The wizard will prompt for:
+
+    - **Domain**: Your domain name (e.g., `learn.example.com`) or `localhost`
+    - **HTTP Port**: Default is `80` for HTTP, `443` for HTTPS
+    - **SSL Options**:
+      - **Auto SSL with Caddy**: Automatic Let's Encrypt certificates (recommended for production)
+      - **Manual SSL**: Bring your own certificates
+      - **No SSL**: HTTP only (not recommended for production)
+
+    <Note>
+      Auto SSL requires your domain to point to your server's IP address before starting.
+    </Note>
+  </Step>
+
+  <Step title="Database configuration">
+    Choose between:
+
+    - **Local Docker database**: PostgreSQL container (recommended for most deployments)
+      - Option to enable AI database features (vector extensions)
+    - **External database**: Use an existing PostgreSQL instance
+      - Requires connection string in format: `postgresql://user:password@host:port/database`
+  </Step>
+
+  <Step title="Redis configuration">
+    Choose between:
+
+    - **Local Docker Redis**: Redis container (recommended)
+    - **External Redis**: Use an existing Redis instance
+      - Requires connection string in format: `redis://host:port/db`
+  </Step>
+
+  <Step title="Organization setup">
+    Configure your organization:
+
+    - **Organization name**: Display name (e.g., "Acme University")
+    - **Organization slug**: URL-friendly identifier (e.g., "acme")
+  </Step>
+
+  <Step title="Admin account">
+    Create the initial admin account:
+
+    - **Email**: Admin email address
+    - **Password**: Secure password (minimum 8 characters recommended)
+
+    <Warning>
+      Store these credentials securely. You'll need them to access LearnHouse after deployment.
+    </Warning>
+  </Step>
+
+  <Step title="Optional features">
+    Enable optional integrations:
+
+    **AI Features**
+    - Enable AI-powered features
+    - Requires Google Gemini API key
+
+    **Email**
+    - **Provider**: Resend or SMTP
+    - **Resend**: Requires API key
+    - **SMTP**: Requires host, port, credentials
+
+    **S3 Storage**
+    - For storing course content and media
+    - Requires bucket name and optional endpoint URL (for S3-compatible services)
+
+    **Google OAuth**
+    - Allow users to sign in with Google
+    - Requires OAuth client ID and secret
+
+    **Unsplash Integration**
+    - Access to Unsplash image library
+    - Requires Unsplash access key
+  </Step>
+
+  <Step title="Review and confirm">
+    The wizard displays a summary of your configuration:
+
+    ```
+    Directory:     ./learnhouse
+    Channel:       Stable
+    URL:           https://learn.example.com
+    HTTPS:         Auto SSL (Caddy)
+    Database:      Local (Docker)
+    Redis:         Local (Docker)
+    Organization:  Acme University
+    Admin:         admin@example.com
+    AI:            Enabled
+    Email:         Enabled
+    ```
+
+    You can:
+    - **Proceed**: Continue with deployment
+    - **Go back and edit**: Modify any step
+    - **Cancel**: Exit without deploying
+  </Step>
+
+  <Step title="Deploy">
+    The wizard will:
+
+    1. Resolve the LearnHouse Docker image version
+    2. Generate `docker-compose.yml`
+    3. Generate `.env` file with all configuration
+    4. Generate proxy configuration (Caddyfile or nginx.conf)
+    5. Optionally start services immediately
+
+    If you choose to start now, it will:
+    - Pull Docker images (may take several minutes)
+    - Start all containers
+    - Wait for health checks (up to 3 minutes)
+    - Display your LearnHouse URL and admin credentials
+  </Step>
+</Steps>
+
+## Generated Files
+
+After setup, the installation directory contains:
+
+```
+learnhouse/
+├── docker-compose.yml    # Container orchestration
+├── .env                  # Environment variables (contains secrets)
+├── extra/
+│   ├── Caddyfile        # Caddy config (if using Auto SSL)
+│   └── nginx.prod.conf  # Nginx config (if not using Auto SSL)
+└── learnhouse.config.json  # CLI configuration metadata
+```
+
+<Warning>
+The `.env` file contains secrets (API keys, passwords, JWT secrets). **Never commit this file to version control.**
+</Warning>
+
+## Manual Deployment
+
+If you prefer not to use the CLI setup wizard, you can deploy manually:
+
+<Steps>
+  <Step title="Clone or download configuration">
+    Download the example `docker-compose.yml` from the repository:
+
+    ```bash
+    curl -o docker-compose.yml https://raw.githubusercontent.com/learnhouse/learnhouse/main/apps/cli/learnhouse/docker-compose.yml
+    ```
+  </Step>
+
+  <Step title="Create .env file">
+    Create a `.env` file with required variables. See [Environment Variables](/self-hosting/environment-variables) for the complete reference.
+
+    Minimum required variables:
+
+    ```bash
+    LEARNHOUSE_DOMAIN=your-domain.com
+    LEARNHOUSE_AUTH_JWT_SECRET_KEY=generate_random_secret_here
+    NEXTAUTH_SECRET=generate_random_secret_here
+    NEXTAUTH_URL=https://your-domain.com
+    POSTGRES_PASSWORD=secure_password
+    ```
+  </Step>
+
+  <Step title="Start services">
+    ```bash
+    docker compose up -d
+    ```
+  </Step>
+
+  <Step title="Check status">
+    ```bash
+    docker compose ps
+    docker compose logs -f
+    ```
+  </Step>
+</Steps>
+
+## Post-Deployment
+
+### Accessing LearnHouse
+
+Once deployed, access your instance at the configured URL:
+
+- **URL**: `https://your-domain.com` (or `http://localhost` for local)
+- **Admin login**: Use the email and password configured during setup
+
+### Management Commands
+
+The LearnHouse CLI provides commands to manage your deployment:
+
+```bash
+# Start services
+npx learnhouse start
+
+# Stop services
+npx learnhouse stop
+
+# View logs
+npx learnhouse logs
+
+# Check configuration
+npx learnhouse config
+
+# Backup database
+npx learnhouse backup
+
+# View deployment status
+npx learnhouse deployments
+
+# Diagnose issues
+npx learnhouse doctor
+
+# Access container shell
+npx learnhouse shell
+```
+
+See [CLI Reference](/self-hosting/cli-reference) for complete command documentation.
+
+### Updating LearnHouse
+
+To update to the latest version:
+
+```bash
+cd /path/to/learnhouse
+npx learnhouse update
+```
+
+This will:
+1. Pull the latest Docker images
+2. Restart services with the new images
+
+Alternatively, update manually:
+
+```bash
+docker compose pull
+docker compose down
+docker compose up -d
+```
+
+### Backups
+
+Regular backups are essential. The CLI provides a built-in backup tool:
+
+```bash
+# Create a backup
+npx learnhouse backup
+
+# Restore from backup
+npx learnhouse backup --restore /path/to/backup.tar.gz
+```
+
+Backups are stored in `<install-dir>/backups/` and include:
+- PostgreSQL database dump
+- `.env` file (optional during restore)
+
+<Note>
+Backup functionality only works with local Docker databases. For external databases, use your provider's backup tools.
+</Note>
+
+## Production Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Use Auto SSL" icon="lock">
+    Enable Auto SSL with Caddy for automatic HTTPS certificate management.
+  </Card>
+
+  <Card title="Regular Backups" icon="floppy-disk">
+    Schedule automated backups of your database and configuration.
+  </Card>
+
+  <Card title="Monitor Resources" icon="chart-line">
+    Use `npx learnhouse deployments` to monitor and adjust resource limits.
+  </Card>
+
+  <Card title="External Database" icon="database">
+    For high-availability, use a managed PostgreSQL service.
+  </Card>
+</CardGroup>
+
+### Security Recommendations
+
+- **Change default credentials** immediately after first login
+- **Use strong secrets** for JWT and NextAuth (32+ characters)
+- **Enable HTTPS** for all production deployments
+- **Restrict database access** to the Docker network
+- **Keep .env secure** with appropriate file permissions (`chmod 600 .env`)
+- **Update regularly** to get security patches
+
+### Scaling
+
+For larger deployments:
+
+1. **Use external database and Redis** for better reliability and performance
+2. **Configure resource limits** using `npx learnhouse deployments` (scale command)
+3. **Monitor container stats** with `docker stats` or monitoring tools
+4. **Consider load balancing** for multiple application instances
+
+## Troubleshooting
+
+If you encounter issues:
+
+### Run diagnostics
+
+```bash
+npx learnhouse doctor
+```
+
+This checks:
+- Docker installation and daemon status
+- Container health and restart counts
+- Network port availability
+- Environment variable configuration
+- Log file errors
+- Disk space
+
+### Check logs
+
+```bash
+# All services
+npx learnhouse logs
+
+# Specific container
+docker logs learnhouse-app-<id>
+```
+
+### Common Issues
+
+**Port already in use**
+```bash
+# Check what's using the port
+sudo lsof -i :80
+
+# Change HTTP_PORT in .env
+echo "HTTP_PORT=8080" >> .env
+```
+
+**Database connection failed**
+- Verify `LEARNHOUSE_SQL_CONNECTION_STRING` in `.env`
+- Check database container is running: `docker ps`
+- Review database logs: `docker logs learnhouse-db-<id>`
+
+**Services won't start**
+- Check Docker is running: `docker ps`
+- Verify disk space: `df -h`
+- Review compose logs: `docker compose logs`
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Configuration" icon="gear" href="/self-hosting/configuration">
+    Learn about configuration options and best practices
+  </Card>
+
+  <Card title="CLI Reference" icon="terminal" href="/self-hosting/cli-reference">
+    Complete reference for all CLI commands
+  </Card>
+
+  <Card title="Environment Variables" icon="code" href="/self-hosting/environment-variables">
+    Full list of environment variables
+  </Card>
+
+  <Card title="Docker Compose" icon="docker" href="/self-hosting/docker-compose">
+    Deep dive into Docker Compose configuration
+  </Card>
+</CardGroup>

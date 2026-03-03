@@ -1,0 +1,146 @@
+---
+title: 'Authentication Overview'
+description: 'Learn how to authenticate with the LearnHouse API using JWT tokens, sessions, and API tokens'
+---
+
+## Authentication Methods
+
+LearnHouse API supports multiple authentication methods:
+
+1. **JWT Session Authentication** - For user sessions with access and refresh tokens
+2. **API Token Authentication** - For programmatic access and integrations
+3. **OAuth Authentication** - Google OAuth for simplified login
+
+## JWT Token Authentication
+
+### Access Tokens
+
+Access tokens are short-lived JWT tokens used to authenticate API requests. They are:
+
+- Stored in HTTP-only cookies (`learnhouse_jwt_access_token`)
+- Valid for 8 hours by default
+- Automatically included in requests when using cookie-based authentication
+- Can be sent as Bearer tokens in the `Authorization` header
+
+### Refresh Tokens
+
+Refresh tokens are long-lived tokens used to obtain new access tokens:
+
+- Stored in HTTP-only cookies (`learnhouse_jwt_refresh_token`)
+- Valid for 30 days
+- Used automatically by the `/api/v1/auth/refresh` endpoint
+
+### Token Expiry
+
+Tokens include an expiry timestamp (in milliseconds) for frontend tracking. In development mode, tokens may not expire.
+
+## Session Management
+
+### Cookie Configuration
+
+Authentication cookies are configured with:
+
+- `httponly: true` - Prevents JavaScript access for security
+- `secure: true` - HTTPS only (in production)
+- `samesite: lax` - CSRF protection
+- Domain-based scoping for subdomain support
+
+### Security Features
+
+**Rate Limiting**
+- Login attempts are rate-limited per IP address
+- Refresh token requests are rate-limited
+- Email verification requests are rate-limited per user
+
+**Account Lockout**
+- Accounts are locked after multiple failed login attempts
+- Lockout duration increases with repeated failures
+- Failed attempts are reset upon successful login
+
+**Email Verification**
+- Required for SaaS deployments
+- Not required for self-hosted (OSS) deployments
+- Verification emails sent automatically on registration
+
+## API Token Authentication
+
+API tokens provide programmatic access to the API:
+
+- Organization-scoped access
+- Configurable rights/permissions
+- Optional expiration dates
+- Prefix-based identification (`lh_*`)
+- SHA-256 hashed storage
+
+<Warning>
+  API tokens are only shown once upon creation. Store them securely.
+</Warning>
+
+### Using API Tokens
+
+Include the API token in the `Authorization` header:
+
+```bash
+curl -X GET https://api.learnhouse.app/api/v1/orgs/{org_id}/courses \
+  -H "Authorization: Bearer lh_your_api_token_here"
+```
+
+## Request Authentication
+
+### Cookie-Based (Recommended for Web)
+
+After logging in, authentication cookies are automatically included in requests:
+
+```bash
+curl -X GET https://api.learnhouse.app/api/v1/users/session \
+  --cookie "learnhouse_jwt_access_token=<token>"
+```
+
+### Bearer Token (Recommended for APIs)
+
+Include the access token or API token in the `Authorization` header:
+
+```bash
+curl -X GET https://api.learnhouse.app/api/v1/users/session \
+  -H "Authorization: Bearer <access_token>"
+```
+
+## Error Codes
+
+<ResponseField name="401 Unauthorized" type="error">
+  Missing or invalid authentication token
+</ResponseField>
+
+<ResponseField name="403 Forbidden" type="error">
+  Email not verified (SaaS mode only) or insufficient permissions
+</ResponseField>
+
+<ResponseField name="423 Locked" type="error">
+  Account locked due to too many failed login attempts
+</ResponseField>
+
+<ResponseField name="429 Too Many Requests" type="error">
+  Rate limit exceeded. Check `retry_after` field for wait time.
+</ResponseField>
+
+## Security Best Practices
+
+1. **Use HTTPS** - Always use HTTPS in production
+2. **Secure Storage** - Never expose tokens in client-side code or logs
+3. **Token Rotation** - Refresh access tokens before expiry
+4. **API Token Scope** - Create tokens with minimal required permissions
+5. **Monitor Usage** - Track API token last usage and revoke unused tokens
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Login" icon="right-to-bracket" href="/api-reference/authentication/login">
+    Authenticate users and obtain JWT tokens
+  </Card>
+  <Card title="Register" icon="user-plus" href="/api-reference/authentication/register">
+    Create new user accounts
+  </Card>
+  <Card title="API Tokens" icon="key" href="/api-reference/authentication/api-tokens">
+    Manage API tokens for programmatic access
+  </Card>
+</CardGroup>

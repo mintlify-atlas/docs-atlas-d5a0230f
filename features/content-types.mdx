@@ -1,0 +1,479 @@
+---
+title: 'Content Types'
+description: 'Comprehensive guide to videos, documents, quizzes, podcasts, and playgrounds'
+icon: 'layer-group'
+---
+
+## Overview
+
+LearnHouse supports multiple content types to create rich, engaging learning experiences. Each content type is optimized for specific learning scenarios.
+
+## Video Content
+
+### Uploaded Videos
+
+Upload video files directly to LearnHouse:
+
+<Steps>
+  <Step title="Create Video Activity">
+    Navigate to a chapter and click "Add Activity" → "Video"
+  </Step>
+  <Step title="Upload Video File">
+    Upload your video file:
+    - Supported formats: MP4, WebM, MOV
+    - Automatic encoding and optimization
+    - Progress tracking during upload
+  </Step>
+  <Step title="Add Details">
+    Provide:
+    - Activity name
+    - Description
+    - Optional transcript
+  </Step>
+  <Step title="Publish">
+    Save and publish the video activity
+  </Step>
+</Steps>
+
+<Info>
+Uploaded videos are automatically processed and optimized for web delivery.
+</Info>
+
+### External Videos
+
+Embed videos from external platforms:
+
+<Tabs>
+  <Tab title="YouTube">
+    Embed YouTube videos:
+    
+    ```typescript
+    {
+      "provider": "youtube",
+      "url": "https://www.youtube.com/watch?v=VIDEO_ID",
+      "name": "Introduction to Programming",
+      "chapter_id": 123
+    }
+    ```
+    
+    Features:
+    - Automatic thumbnail extraction
+    - Playback controls
+    - Closed captions (if available)
+  </Tab>
+  <Tab title="Vimeo">
+    Embed Vimeo videos:
+    
+    ```typescript
+    {
+      "provider": "vimeo",
+      "url": "https://vimeo.com/VIDEO_ID",
+      "name": "Advanced Techniques",
+      "chapter_id": 123
+    }
+    ```
+    
+    Features:
+    - High-quality playback
+    - Privacy settings respected
+    - Custom player controls
+  </Tab>
+  <Tab title="Direct Links">
+    Embed from direct video URLs:
+    
+    - Must be publicly accessible
+    - HTTPS recommended
+    - CORS headers required
+  </Tab>
+</Tabs>
+
+### Video Features
+
+<CardGroup cols={2}>
+  <Card title="Playback Controls" icon="play">
+    - Play/pause
+    - Seek/scrub
+    - Volume control
+    - Fullscreen mode
+    - Playback speed (0.5x to 2x)
+  </Card>
+  <Card title="Progress Tracking" icon="chart-line">
+    - Automatic progress saving
+    - Resume from last position
+    - Completion tracking
+    - Time spent analytics
+  </Card>
+  <Card title="Accessibility" icon="universal-access">
+    - Keyboard shortcuts
+    - Screen reader support
+    - Closed captions/subtitles
+    - Transcript display
+  </Card>
+  <Card title="Engagement" icon="comments">
+    - Timed comments
+    - Discussion threads
+    - Video reactions
+    - Bookmarks/notes
+  </Card>
+</CardGroup>
+
+## Document Content (PDFs)
+
+### Uploading PDFs
+
+Create document activities with PDF files:
+
+<Steps>
+  <Step title="Create Document Activity">
+    Click "Add Activity" → "Document (PDF)"
+  </Step>
+  <Step title="Upload PDF">
+    Select and upload your PDF file:
+    - Maximum file size: 50MB (configurable)
+    - Any PDF version supported
+  </Step>
+  <Step title="Configure Settings">
+    Set document options:
+    - Activity name
+    - Description
+    - Download permission
+  </Step>
+</Steps>
+
+### PDF Viewer Features
+
+<CardGroup cols={2}>
+  <Card title="Navigation" icon="arrow-pointer">
+    - Page navigation
+    - Thumbnail view
+    - Table of contents
+    - Search within document
+  </Card>
+  <Card title="Zoom & View" icon="magnifying-glass">
+    - Zoom in/out
+    - Fit to width/page
+    - Full-screen mode
+    - Rotation controls
+  </Card>
+  <Card title="Downloads" icon="download">
+    - Optional download button
+    - Permission-based access
+    - Original file preservation
+  </Card>
+  <Card title="Annotations" icon="highlighter">
+    - Highlight text
+    - Add notes
+    - Bookmarks
+    - Progress saving
+  </Card>
+</CardGroup>
+
+## Quizzes
+
+Create interactive quizzes within activities:
+
+### Quiz Types
+
+<Tabs>
+  <Tab title="Multiple Choice">
+    Single correct answer from multiple options:
+    
+    ```json
+    {
+      "type": "blockQuiz",
+      "attrs": {
+        "question": "What is 2 + 2?",
+        "options": [
+          { "text": "3", "correct": false },
+          { "text": "4", "correct": true },
+          { "text": "5", "correct": false }
+        ]
+      }
+    }
+    ```
+    
+    Features:
+    - Single selection
+    - Immediate feedback
+    - Explanation on answer
+  </Tab>
+  <Tab title="Multi-Select">
+    Multiple correct answers:
+    
+    - Checkbox-based selection
+    - Partial credit support
+    - All correct answers required
+  </Tab>
+  <Tab title="True/False">
+    Binary choice questions:
+    
+    - Simple True/False options
+    - Quick assessment
+    - Explanation provided
+  </Tab>
+</Tabs>
+
+### Quiz Features
+
+<CardGroup cols={2}>
+  <Card title="Instant Feedback" icon="comment-dots">
+    - Immediate answer validation
+    - Correct/incorrect indication
+    - Explanation display
+  </Card>
+  <Card title="Progress Tracking" icon="list-check">
+    - Quiz completion status
+    - Score calculation
+    - Attempt history
+  </Card>
+  <Card title="Retry Logic" icon="rotate">
+    - Multiple attempts allowed
+    - Best score tracking
+    - Reset progress option
+  </Card>
+  <Card title="Randomization" icon="shuffle">
+    - Random question order
+    - Random option order
+    - Question pool selection
+  </Card>
+</CardGroup>
+
+## Flip Cards
+
+Create flashcards for memorization:
+
+```json
+{
+  "type": "flipcard",
+  "attrs": {
+    "front": "What is polymorphism?",
+    "back": "The ability of objects to take multiple forms"
+  }
+}
+```
+
+<CardGroup cols={2}>
+  <Card title="Interactive Learning" icon="repeat">
+    - Click to flip
+    - Touch-friendly on mobile
+    - Keyboard navigation (Space to flip)
+  </Card>
+  <Card title="Use Cases" icon="lightbulb">
+    - Vocabulary learning
+    - Concept definitions
+    - Formula memorization
+    - Quick facts
+  </Card>
+</CardGroup>
+
+## Podcasts
+
+Create audio-focused content:
+
+### Creating Podcasts
+
+<Steps>
+  <Step title="Navigate to Podcasts">
+    Go to the Podcasts section in your organization
+  </Step>
+  <Step title="Create Podcast Series">
+    Set up a new podcast:
+    - Podcast name
+    - Description
+    - Thumbnail/artwork
+    - Category
+  </Step>
+  <Step title="Add Episodes">
+    Upload episodes:
+    - Episode title
+    - Audio file (MP3, M4A, WAV)
+    - Show notes
+    - Episode number
+  </Step>
+  <Step title="Publish">
+    Make episodes available to your audience
+  </Step>
+</Steps>
+
+### Podcast Features
+
+<CardGroup cols={2}>
+  <Card title="Episode Management" icon="list">
+    - Organize by seasons
+    - Episode numbering
+    - Release scheduling
+    - Draft episodes
+  </Card>
+  <Card title="Audio Player" icon="headphones">
+    - Playback controls
+    - Progress saving
+    - Playback speed
+    - Skip forward/back
+  </Card>
+  <Card title="Subscriptions" icon="rss">
+    - RSS feed generation
+    - Auto-update on new episodes
+    - Episode notifications
+  </Card>
+  <Card title="Show Notes" icon="file-lines">
+    - Rich text descriptions
+    - Timestamps
+    - Links and resources
+    - Guest information
+  </Card>
+</CardGroup>
+
+## Code Playgrounds
+
+Interactive coding environments:
+
+### Supported Languages
+
+<Tabs>
+  <Tab title="JavaScript">
+    Browser-based JavaScript execution:
+    - ES6+ syntax support
+    - Console output
+    - DOM manipulation
+    - Async/await support
+  </Tab>
+  <Tab title="Python">
+    Python code execution:
+    - Python 3.x
+    - Standard library
+    - Common packages (numpy, pandas)
+    - Output display
+  </Tab>
+  <Tab title="HTML/CSS">
+    Live preview of HTML/CSS:
+    - Real-time rendering
+    - Responsive preview
+    - CSS preprocessing
+  </Tab>
+</Tabs>
+
+### Playground Features
+
+<CardGroup cols={2}>
+  <Card title="Code Editor" icon="code">
+    - Syntax highlighting
+    - Auto-completion
+    - Error detection
+    - Line numbers
+  </Card>
+  <Card title="Execution" icon="play">
+    - Run code button
+    - Output console
+    - Error messages
+    - Execution time
+  </Card>
+  <Card title="Sharing" icon="share">
+    - Share playground links
+    - Fork existing playgrounds
+    - Embed in activities
+  </Card>
+  <Card title="Reactions" icon="heart">
+    - Like/upvote playgrounds
+    - Community feedback
+    - Featured playgrounds
+  </Card>
+</CardGroup>
+
+### Creating a Playground
+
+<Steps>
+  <Step title="Access Playgrounds">
+    Navigate to the Playgrounds section
+  </Step>
+  <Step title="New Playground">
+    Click "New Playground" and select language
+  </Step>
+  <Step title="Write Code">
+    Use the editor to write your code
+  </Step>
+  <Step title="Test & Share">
+    Run, test, and share your playground
+  </Step>
+</Steps>
+
+## Interactive Scenarios
+
+Create branching scenario activities:
+
+```json
+{
+  "type": "scenarios",
+  "attrs": {
+    "scenarios": [
+      {
+        "id": 1,
+        "text": "You encounter a bug. What do you do?",
+        "choices": [
+          { "text": "Debug step by step", "next": 2 },
+          { "text": "Ask for help", "next": 3 }
+        ]
+      }
+    ]
+  }
+}
+```
+
+<Info>
+Scenarios are perfect for decision-making exercises, simulations, and interactive storytelling.
+</Info>
+
+## Embedded Content
+
+Embed external content:
+
+<CardGroup cols={2}>
+  <Card title="Web Embeds" icon="globe">
+    - Any embeddable URL
+    - iFrame support
+    - Responsive sizing
+  </Card>
+  <Card title="Code Sandboxes" icon="code">
+    - CodeSandbox
+    - StackBlitz
+    - JSFiddle
+  </Card>
+  <Card title="Presentations" icon="presentation-screen">
+    - Google Slides
+    - PowerPoint Online
+    - Prezi
+  </Card>
+  <Card title="Forms" icon="clipboard-list">
+    - Google Forms
+    - Typeform
+    - Survey embeds
+  </Card>
+</CardGroup>
+
+## Best Practices
+
+<Warning>
+**File Size Considerations**
+- Compress videos before uploading (target: < 100MB)
+- Optimize PDFs (remove unnecessary metadata)
+- Use appropriate image formats (WebP for images)
+- Consider streaming for long videos
+</Warning>
+
+<Info>
+**Content Quality Tips**
+- Mix content types for engagement
+- Add quizzes after video content
+- Provide PDFs as supplementary material
+- Use flip cards for key concepts
+- Include interactive playgrounds for coding courses
+</Info>
+
+<Info>
+**Accessibility Guidelines**
+- Provide transcripts for videos
+- Add alt text to images
+- Use descriptive link text
+- Test with screen readers
+- Ensure keyboard navigation works
+</Info>
+

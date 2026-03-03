@@ -1,0 +1,258 @@
+---
+title: 'Certifications'
+description: 'Manage course certifications and user certificates'
+---
+
+## Overview
+
+Certifications are credentials that can be awarded to users upon course completion. The API supports creating certification templates and managing user certificates.
+
+## Create Certification
+
+<CodeGroup>
+```bash POST /api/v1/certifications/
+curl -X POST "https://api.learnhouse.app/api/v1/certifications/" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "course_uuid": "course_abc123",
+    "name": "Python Programming Certificate",
+    "description": "Awarded for completing Python 101",
+    "template_url": "https://example.com/cert-template.pdf"
+  }'
+```
+</CodeGroup>
+
+Create a new certification template for a course.
+
+### Request Body
+
+<ParamField body="course_uuid" type="string" required>
+  UUID of the course this certification belongs to
+</ParamField>
+
+<ParamField body="name" type="string" required>
+  Certification name
+</ParamField>
+
+<ParamField body="description" type="string">
+  Description of what this certification represents
+</ParamField>
+
+<ParamField body="template_url" type="string">
+  URL to the certificate template
+</ParamField>
+
+### Response
+
+Returns a `CertificationRead` object with the created certification details.
+
+---
+
+## Get Certification
+
+<CodeGroup>
+```bash GET /api/v1/certifications/{certification_uuid}
+curl "https://api.learnhouse.app/api/v1/certifications/cert_xyz123" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+</CodeGroup>
+
+Get a single certification by UUID.
+
+### Path Parameters
+
+<ParamField path="certification_uuid" type="string" required>
+  Certification UUID
+</ParamField>
+
+---
+
+## List Course Certifications
+
+<CodeGroup>
+```bash GET /api/v1/certifications/course/{course_uuid}
+curl "https://api.learnhouse.app/api/v1/certifications/course/course_abc123" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+</CodeGroup>
+
+Get all certifications for a specific course.
+
+### Path Parameters
+
+<ParamField path="course_uuid" type="string" required>
+  Course UUID
+</ParamField>
+
+### Response
+
+Returns an array of `CertificationRead` objects.
+
+---
+
+## Update Certification
+
+<CodeGroup>
+```bash PUT /api/v1/certifications/{certification_uuid}
+curl -X PUT "https://api.learnhouse.app/api/v1/certifications/cert_xyz123" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Advanced Python Certificate",
+    "description": "Updated description"
+  }'
+```
+</CodeGroup>
+
+Update an existing certification.
+
+### Path Parameters
+
+<ParamField path="certification_uuid" type="string" required>
+  Certification UUID
+</ParamField>
+
+### Request Body
+
+All fields are optional. Only provided fields will be updated.
+
+<ParamField body="name" type="string">
+  New certification name
+</ParamField>
+
+<ParamField body="description" type="string">
+  New description
+</ParamField>
+
+<ParamField body="template_url" type="string">
+  New template URL
+</ParamField>
+
+---
+
+## Delete Certification
+
+<CodeGroup>
+```bash DELETE /api/v1/certifications/{certification_uuid}
+curl -X DELETE "https://api.learnhouse.app/api/v1/certifications/cert_xyz123" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+</CodeGroup>
+
+Delete a certification template.
+
+<Warning>
+Deleting a certification does not revoke certificates already issued to users.
+</Warning>
+
+---
+
+## User Certificates
+
+### Get User Certificates for Course
+
+<CodeGroup>
+```bash GET /api/v1/certifications/user/course/{course_uuid}
+curl "https://api.learnhouse.app/api/v1/certifications/user/course/course_abc123" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+</CodeGroup>
+
+Get all certificates for the current user in a specific course.
+
+### Path Parameters
+
+<ParamField path="course_uuid" type="string" required>
+  Course UUID
+</ParamField>
+
+### Response
+
+Returns an array of certificate objects with certification details:
+
+```json
+[
+  {
+    "user_certification_uuid": "usercert_123",
+    "certification_uuid": "cert_xyz",
+    "course_uuid": "course_abc",
+    "user_id": 456,
+    "issued_at": "2026-03-01T10:30:00Z",
+    "certification_name": "Python Programming Certificate",
+    "course_name": "Python 101"
+  }
+]
+```
+
+---
+
+### Get Certificate by UUID
+
+<CodeGroup>
+```bash GET /api/v1/certifications/certificate/{user_certification_uuid}
+curl "https://api.learnhouse.app/api/v1/certifications/certificate/usercert_123" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+</CodeGroup>
+
+Get a specific certificate with complete details.
+
+### Path Parameters
+
+<ParamField path="user_certification_uuid" type="string" required>
+  User certification UUID
+</ParamField>
+
+### Response
+
+Returns certificate details including:
+- User information
+- Certification template details
+- Course information
+- Issue timestamp
+
+---
+
+### Get All User Certificates
+
+<CodeGroup>
+```bash GET /api/v1/certifications/user/all
+curl "https://api.learnhouse.app/api/v1/certifications/user/all" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+</CodeGroup>
+
+Get all certificates obtained by the current user across all courses.
+
+### Response
+
+Returns an array of all user certificates with complete linked information:
+
+```json
+[
+  {
+    "user_certification_uuid": "usercert_123",
+    "certification_uuid": "cert_xyz",
+    "certification_name": "Python Programming Certificate",
+    "course_uuid": "course_abc",
+    "course_name": "Python 101",
+    "issued_at": "2026-03-01T10:30:00Z"
+  },
+  {
+    "user_certification_uuid": "usercert_456",
+    "certification_uuid": "cert_def",
+    "certification_name": "Web Development Certificate",
+    "course_uuid": "course_xyz",
+    "course_name": "Web Dev Fundamentals",
+    "issued_at": "2026-02-15T14:20:00Z"
+  }
+]
+```
+
+## Implementation Details
+
+- **Database Schema**: Uses `Certification` and `UserCertification` models
+- **Authorization**: Users can only view their own certificates
+- **Course Access**: Certificate visibility respects course access controls
+- **Source Code**: `apps/api/src/routers/courses/certifications.py`

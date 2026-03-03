@@ -1,0 +1,372 @@
+---
+title: 'Organizations'
+description: 'Multi-organization support with roles, permissions, and user management'
+icon: 'building'
+---
+
+## Overview
+
+LearnHouse supports multi-tenancy through organizations. Each organization is an isolated workspace with its own users, content, and settings.
+
+## Creating an Organization
+
+<Steps>
+  <Step title="Access Organization Creation">
+    Navigate to the organization creation page (typically from the main dashboard)
+  </Step>
+  <Step title="Provide Basic Information">
+    Fill in required details:
+    - Organization name
+    - Slug (URL-friendly identifier)
+    - Description
+  </Step>
+  <Step title="Configure Settings">
+    Set up initial configuration:
+    - Choose signup mechanism (open, invite-only)
+    - Upload logo and preview images
+    - Set branding colors
+  </Step>
+</Steps>
+
+## Organization Settings
+
+### Branding
+
+Customize your organization's appearance:
+
+<CardGroup cols={2}>
+  <Card title="Logo" icon="image">
+    Upload a logo that appears in the header and navigation
+  </Card>
+  <Card title="Preview Image" icon="photo-film">
+    Set a preview image for social media sharing
+  </Card>
+  <Card title="Color Scheme" icon="palette">
+    Configure primary and secondary colors to match your brand
+  </Card>
+  <Card title="Favicon" icon="icons">
+    Upload a custom favicon for browser tabs
+  </Card>
+</CardGroup>
+
+### Authentication & Signup
+
+<Tabs>
+  <Tab title="Signup Mechanisms">
+    Control how users join your organization:
+    
+    **Open Signup**
+    - Anyone can create an account
+    - Ideal for public learning platforms
+    - Users automatically join with default role
+    
+    **Invite Only**
+    - Users need an invite code to join
+    - Perfect for private organizations
+    - Admins generate invite codes
+    - Codes can be single-use or multi-use
+  </Tab>
+  <Tab title="Auth Branding">
+    Customize the authentication experience:
+    - Upload custom background for login/signup pages
+    - Add organization branding to auth pages
+    - Configure welcome messages
+  </Tab>
+</Tabs>
+
+### Invite Codes
+
+Manage access with invite codes:
+
+<Steps>
+  <Step title="Generate Code">
+    Create a new invite code from organization settings
+  </Step>
+  <Step title="Configure Code">
+    Set code properties:
+    - Code value (auto-generated or custom)
+    - Expiration date (optional)
+    - Usage limit (optional)
+  </Step>
+  <Step title="Share Code">
+    Distribute the code to users you want to invite
+  </Step>
+  <Step title="Track Usage">
+    Monitor which codes have been used and by whom
+  </Step>
+</Steps>
+
+## Roles & Permissions
+
+### Default Roles
+
+LearnHouse includes four default roles:
+
+<CardGroup cols={2}>
+  <Card title="Admin (Role 1)" icon="user-shield">
+    Full control over the organization:
+    - Manage all content
+    - Manage users and roles
+    - Configure organization settings
+    - Access all features
+  </Card>
+  <Card title="Maintainer (Role 2)" icon="user-gear">
+    Content and user management:
+    - Create and edit courses
+    - Manage user groups
+    - Limited organization settings
+  </Card>
+  <Card title="Instructor (Role 3)" icon="chalkboard-user">
+    Content creation focused:
+    - Create courses and activities
+    - Grade assignments
+    - Manage own content
+    - Cannot manage users
+  </Card>
+  <Card title="User (Role 4)" icon="user">
+    Standard learner role:
+    - Enroll in courses
+    - Complete activities
+    - Participate in communities
+    - View public content
+  </Card>
+</CardGroup>
+
+### Custom Roles (Pro Plan)
+
+<Info>
+Custom roles require a Pro or Enterprise plan.
+</Info>
+
+Create custom roles with specific permissions:
+
+```typescript
+{
+  "name": "Content Creator",
+  "description": "Can create courses but not manage users",
+  "permissions": {
+    "courses": { "create": true, "update": true, "delete": false },
+    "users": { "create": false, "update": false, "delete": false },
+    "settings": { "update": false }
+  }
+}
+```
+
+<Steps>
+  <Step title="Navigate to Roles">
+    Go to Organization Settings → Roles
+  </Step>
+  <Step title="Create New Role">
+    Click "Create Role" and provide a name and description
+  </Step>
+  <Step title="Configure Permissions">
+    Set permissions for:
+    - Courses (create, read, update, delete)
+    - Users (manage, invite)
+    - User Groups (create, manage)
+    - Communities (create, moderate)
+    - Settings (configure organization)
+  </Step>
+  <Step title="Assign to Users">
+    Assign the new role to users in the user management section
+  </Step>
+</Steps>
+
+## User Management
+
+### Viewing Users
+
+Access the user list with advanced filtering:
+
+<CardGroup cols={2}>
+  <Card title="Search" icon="magnifying-glass">
+    Search users by name, email, or username
+  </Card>
+  <Card title="Filter by Role" icon="filter">
+    Show only users with specific roles
+  </Card>
+  <Card title="Filter by Group" icon="users">
+    View users in specific user groups (or not in groups)
+  </Card>
+  <Card title="Verification Status" icon="check-circle">
+    Filter by verified/unverified email status
+  </Card>
+</CardGroup>
+
+### Managing Users
+
+<Tabs>
+  <Tab title="Update Roles">
+    Change user roles:
+    1. Select a user from the user list
+    2. Click "Update Role"
+    3. Choose the new role from the dropdown
+    4. Confirm the change
+    
+    The user's permissions update immediately.
+  </Tab>
+  <Tab title="Batch Operations">
+    Perform actions on multiple users:
+    
+    **Batch Invite**
+    - Upload CSV or enter email addresses
+    - Automatically send invite codes
+    - Assign default role
+    
+    **Batch Remove**
+    - Select multiple users
+    - Remove from organization in one action
+    - Users lose access to all org content
+  </Tab>
+  <Tab title="Remove Users">
+    Remove individual users:
+    - User loses access to organization
+    - User data is preserved
+    - Can be re-invited later
+  </Tab>
+</Tabs>
+
+## Feature Configuration
+
+Control which features are enabled for your organization:
+
+<Accordion title="Courses">
+  Enable/disable course functionality:
+  - Toggle course creation
+  - Configure default course settings
+  - Set course visibility defaults
+</Accordion>
+
+<Accordion title="Communities">
+  Configure community features:
+  - Enable/disable discussion forums
+  - Set default community visibility
+  - Configure moderation settings
+</Accordion>
+
+<Accordion title="Podcasts">
+  Control podcast features:
+  - Enable podcast creation
+  - Configure audio processing settings
+</Accordion>
+
+<Accordion title="Documents (Docs)">
+  Manage documentation spaces:
+  - Enable doc space creation
+  - Configure default permissions
+</Accordion>
+
+<Accordion title="Boards">
+  Configure kanban boards:
+  - Enable/disable boards
+  - Set default board templates
+</Accordion>
+
+<Accordion title="Playgrounds">
+  Code playground settings:
+  - Enable code execution
+  - Configure available languages
+  - Set resource limits
+</Accordion>
+
+<Accordion title="AI Features">
+  AI-powered features configuration:
+  - Set AI credit limits
+  - Configure AI models per plan
+  - Enable/disable specific AI features
+</Accordion>
+
+<Accordion title="Payments">
+  Payment processing setup (Enterprise):
+  - Configure payment gateway
+  - Set pricing for courses
+  - Manage subscriptions
+</Accordion>
+
+## SEO & Metadata
+
+Optimize your organization's online presence:
+
+<CardGroup cols={2}>
+  <Card title="SEO Configuration" icon="chart-line">
+    - Meta title and description
+    - Keywords for search engines
+    - Open Graph tags for social sharing
+  </Card>
+  <Card title="OG Image" icon="image">
+    Upload an Open Graph image that appears when sharing your org on social media
+  </Card>
+</CardGroup>
+
+### Configuring SEO
+
+```typescript
+{
+  "title": "LearnHouse Academy - Online Learning",
+  "description": "Master new skills with expert-led courses",
+  "keywords": ["online learning", "courses", "education"],
+  "og_image_url": "/uploads/og-image.png"
+}
+```
+
+## Landing Page
+
+Customize your organization's landing page:
+
+<Steps>
+  <Step title="Choose Landing Type">
+    Select between:
+    - Default LearnHouse landing
+    - Custom HTML landing page
+    - External redirect
+  </Step>
+  <Step title="Upload Content">
+    For custom landing pages, upload HTML/CSS/JS files
+  </Step>
+  <Step title="Configure Footer">
+    Add custom footer text (e.g., copyright, links)
+  </Step>
+</Steps>
+
+## Organization Analytics
+
+Track organization performance:
+
+- Total users and growth
+- Course enrollment statistics
+- Activity engagement metrics
+- Content creation trends
+- AI credit usage
+
+## Multi-Organization Management
+
+Users can belong to multiple organizations:
+
+<CardGroup cols={2}>
+  <Card title="Switch Organizations" icon="arrow-right-arrow-left">
+    Easily switch between organizations from the user menu
+  </Card>
+  <Card title="Separate Permissions" icon="shield-halved">
+    Permissions are per-organization (admin in one, user in another)
+  </Card>
+</CardGroup>
+
+## Best Practices
+
+<Warning>
+**Security Considerations**
+- Use invite-only mode for private organizations
+- Regularly review user roles and permissions
+- Audit admin access periodically
+- Enable two-factor authentication when available
+</Warning>
+
+<Info>
+**Organization Setup Tips**
+- Configure branding early to establish identity
+- Set up user groups before adding many users
+- Define custom roles before scaling
+- Test invite codes before distributing
+- Plan your feature enablement strategy
+</Info>
+

@@ -1,0 +1,412 @@
+---
+title: 'Users & Groups'
+description: 'User management, groups, and access control for your organization'
+icon: 'users'
+---
+
+## Overview
+
+LearnHouse provides comprehensive user management with support for user groups, role-based access control, and granular permissions.
+
+## User Management
+
+### User Profiles
+
+Each user has a profile with:
+
+<CardGroup cols={2}>
+  <Card title="Basic Information" icon="id-card">
+    - Username (unique)
+    - Email address
+    - Full name
+    - Avatar image
+    - Bio/description
+  </Card>
+  <Card title="Organization Data" icon="building">
+    - Organization membership
+    - Role assignment
+    - User group membership
+    - Join date
+    - Verification status
+  </Card>
+</CardGroup>
+
+### Creating Users
+
+<Tabs>
+  <Tab title="Self-Signup">
+    Users can create accounts themselves:
+    
+    <Steps>
+      <Step title="Navigate to Signup">
+        Go to the organization's signup page
+      </Step>
+      <Step title="Provide Details">
+        Fill in:
+        - Username
+        - Email
+        - Password
+        - Full name
+      </Step>
+      <Step title="Enter Invite Code (if required)">
+        For invite-only organizations, enter the invite code
+      </Step>
+      <Step title="Verify Email">
+        Check email for verification link
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Admin Creation">
+    Admins can manually create user accounts:
+    
+    1. Navigate to Users section
+    2. Click "Invite Users"
+    3. Enter email addresses
+    4. Assign initial role
+    5. Optionally add to user groups
+    6. Send invitation emails
+  </Tab>
+  <Tab title="Batch Import">
+    Import multiple users at once:
+    
+    ```csv
+    email,username,role
+    john@example.com,john.doe,user
+    jane@example.com,jane.smith,instructor
+    ```
+    
+    - Upload CSV file
+    - Map columns to user fields
+    - Review and confirm imports
+    - Send welcome emails automatically
+  </Tab>
+</Tabs>
+
+### User Actions
+
+<CardGroup cols={2}>
+  <Card title="Update Profile" icon="pen">
+    Users can edit their own profiles:
+    - Change avatar
+    - Update bio
+    - Modify display name
+    - Change password
+  </Card>
+  <Card title="View Courses" icon="book">
+    See user's course activity:
+    - Created courses
+    - Contributed courses
+    - Enrolled courses
+    - Completion status
+  </Card>
+  <Card title="Manage Roles" icon="user-tag">
+    Admins can update user roles:
+    - Promote/demote users
+    - Assign custom roles
+    - View permission changes
+  </Card>
+  <Card title="Remove Users" icon="user-minus">
+    Remove users from organization:
+    - Revoke all access
+    - Preserve user data
+    - Option to delete permanently
+  </Card>
+</CardGroup>
+
+## User Groups
+
+User groups enable you to manage access control for multiple users at once.
+
+### Creating User Groups
+
+<Steps>
+  <Step title="Navigate to User Groups">
+    Go to Organization Settings → User Groups
+  </Step>
+  <Step title="Create New Group">
+    Click "Create User Group" and provide:
+    - Group name
+    - Description
+    - Organization context
+  </Step>
+  <Step title="Add Users">
+    Add users to the group:
+    - Search and select users
+    - Bulk add via CSV
+    - Add based on criteria (role, join date)
+  </Step>
+</Steps>
+
+### Group Use Cases
+
+<Accordion title="Department-Based Access">
+  Create groups for different departments:
+  - Engineering team → Access to technical courses
+  - Sales team → Access to product training
+  - Leadership → Access to management courses
+</Accordion>
+
+<Accordion title="Cohort Management">
+  Organize learners by cohort:
+  - 2024 Spring Cohort
+  - Advanced Track Students
+  - Beta Testers
+  
+  Assign courses to entire cohorts at once.
+</Accordion>
+
+<Accordion title="Permission Groups">
+  Create groups with specific access levels:
+  - Course Reviewers → Can review draft courses
+  - Content Moderators → Can moderate community posts
+  - Beta Users → Access to experimental features
+</Accordion>
+
+### Managing Group Membership
+
+<Tabs>
+  <Tab title="Add Users">
+    Add users to a group:
+    
+    ```typescript
+    // API endpoint
+    POST /usergroups/{usergroup_id}/add_users
+    {
+      "user_ids": "1,2,3,4"
+    }
+    ```
+    
+    - Select multiple users from list
+    - Add via user IDs
+    - Bulk operations supported
+  </Tab>
+  <Tab title="Remove Users">
+    Remove users from a group:
+    
+    - Individual removal
+    - Batch removal
+    - Users retain other group memberships
+    - Access revoked for group-linked resources
+  </Tab>
+  <Tab title="View Members">
+    See all users in a group:
+    - Paginated member list
+    - Search within group
+    - Export member list
+    - View member roles
+  </Tab>
+</Tabs>
+
+## Access Control
+
+### Resource-Based Access
+
+Link user groups to resources for granular access control:
+
+<CardGroup cols={2}>
+  <Card title="Course Access" icon="book-open">
+    Grant group access to specific courses:
+    - Read access (view content)
+    - Write access (edit content)
+    - Admin access (manage settings)
+  </Card>
+  <Card title="Community Access" icon="comments">
+    Control community participation:
+    - View discussions
+    - Post and comment
+    - Moderate content
+  </Card>
+  <Card title="Document Access" icon="file-lines">
+    Manage doc space permissions:
+    - Read documents
+    - Edit documents
+    - Create new docs
+  </Card>
+  <Card title="Collection Access" icon="layer-group">
+    Control collection visibility:
+    - View collections
+    - Add courses to collections
+    - Manage collection settings
+  </Card>
+</CardGroup>
+
+### Linking Groups to Resources
+
+<Steps>
+  <Step title="Navigate to Resource">
+    Go to the course, community, or doc space settings
+  </Step>
+  <Step title="Access Tab">
+    Click on the "Access" or "Permissions" tab
+  </Step>
+  <Step title="Link User Groups">
+    Select user groups to grant access:
+    - Choose permission level (read/write/admin)
+    - Multiple groups can be linked
+    - Groups inherit resource access
+  </Step>
+  <Step title="Save Changes">
+    Confirm and save the access configuration
+  </Step>
+</Steps>
+
+### Permission Hierarchy
+
+Understand how permissions are resolved:
+
+```
+1. Superadmin → Full access to everything
+2. Organization Admin → Full access within org
+3. Resource Owner → Full access to owned resources
+4. Custom Role Permissions → Based on role configuration
+5. User Group Access → Based on group membership
+6. Default Role Permissions → Fallback permissions
+```
+
+<Info>
+Permissions are additive. If a user has access through multiple paths, they get the highest permission level.
+</Info>
+
+## User Filtering & Search
+
+Find users quickly with advanced filters:
+
+<Tabs>
+  <Tab title="Search">
+    Search users by:
+    - Username
+    - Email address
+    - Full name
+    - Partial matches supported
+  </Tab>
+  <Tab title="Role Filter">
+    Filter by role:
+    - Admin
+    - Maintainer
+    - Instructor
+    - User
+    - Custom roles
+  </Tab>
+  <Tab title="Group Filter">
+    Filter by group membership:
+    - Users in specific group
+    - Users NOT in specific group
+    - Users in multiple groups
+  </Tab>
+  <Tab title="Status Filter">
+    Filter by verification status:
+    - Verified users
+    - Unverified users
+    - Active users
+    - Inactive users
+  </Tab>
+  <Tab title="Sort Options">
+    Sort users by:
+    - Join date (newest/oldest)
+    - Username (A-Z)
+    - Last active date
+  </Tab>
+</Tabs>
+
+## User Session Management
+
+Manage user sessions and authentication:
+
+### Session Data
+
+User sessions contain:
+
+```typescript
+{
+  "user": {
+    "id": 123,
+    "username": "john.doe",
+    "email": "john@example.com"
+  },
+  "organizations": [
+    {
+      "id": 1,
+      "name": "Acme Learning",
+      "role": "admin"
+    }
+  ],
+  "permissions": {
+    "courses": { "create": true, "update": true }
+  }
+}
+```
+
+<Info>
+Sessions are cached for 10 minutes to improve performance.
+</Info>
+
+### Password Management
+
+<Steps>
+  <Step title="Change Password">
+    Users can change their password from profile settings:
+    - Enter current password
+    - Provide new password
+    - Confirm new password
+  </Step>
+  <Step title="Password Reset">
+    For forgotten passwords:
+    1. Click "Forgot Password" on login page
+    2. Enter email address
+    3. Receive reset code via email
+    4. Enter reset code and new password
+    
+    <Warning>
+    Password reset is rate-limited: 5 attempts per 5 minutes per email.
+    </Warning>
+  </Step>
+</Steps>
+
+## User Analytics
+
+Track user engagement:
+
+<CardGroup cols={2}>
+  <Card title="Activity Metrics" icon="chart-line">
+    - Login frequency
+    - Course completions
+    - Time spent learning
+    - Last active date
+  </Card>
+  <Card title="Contribution Metrics" icon="hand-holding-heart">
+    - Courses created
+    - Discussions started
+    - Comments posted
+    - Content contributions
+  </Card>
+</CardGroup>
+
+## Best Practices
+
+<Warning>
+**Security Best Practices**
+- Enforce strong password policies
+- Regularly audit user permissions
+- Remove inactive users periodically
+- Use user groups instead of individual permissions
+- Enable email verification for all users
+</Warning>
+
+<Info>
+**User Group Management Tips**
+- Create groups based on organizational structure
+- Use descriptive group names
+- Document group purposes
+- Regularly review group memberships
+- Automate group assignments when possible
+</Info>
+
+<Info>
+**Access Control Guidelines**
+- Follow principle of least privilege
+- Use groups for scalable access management
+- Regularly audit resource access
+- Remove access when users leave
+- Test permissions before assigning
+</Info>
+
